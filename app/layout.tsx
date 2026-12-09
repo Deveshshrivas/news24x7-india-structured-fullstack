@@ -22,7 +22,7 @@ import { getSiteSettings } from "./lib/settings";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: {default: `${siteName} | सच दिखाने की हिम्मत`, template: `%s | ${siteName}`},
+  title: {default: `${siteName} | देश, प्रदेश और दुनिया की ताज़ा हिंदी खबरें`, template: `%s | ${siteName}`},
   description: siteDescription,
   applicationName: siteName,
   authors: [{name: `${siteName} न्यूज़ डेस्क`, url: siteUrl}],

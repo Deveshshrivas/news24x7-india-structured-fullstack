@@ -58,6 +58,9 @@ test("standard Next.js renders production Hindi HTML", async context => {
   );
   const html = await response.text();
     assert.match(html, /<html\s+lang="hi"/i);
+    assert.match(html, /<title>NEWS24x7 INDIA \| देश, प्रदेश और दुनिया की ताज़ा हिंदी खबरें<\/title>/);
+    assert.match(html, /<meta name="description" content="NEWS24x7 INDIA पर पढ़ें भारत, राज्यों और दुनिया की ताज़ा खबरें/);
+    assert.doesNotMatch(html, /<title>[^<]*Deleted Check Story Title/);
     assert.match(html, /headerAdContainer/);
     assert.doesNotMatch(html, /siteAd-topBanner/);
     assert.match(html, /siteAd-header/);

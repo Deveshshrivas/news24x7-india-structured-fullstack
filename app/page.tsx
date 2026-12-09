@@ -17,6 +17,7 @@ import {
   absoluteUrl,
   cleanDescription,
   cleanTitle,
+  defaultSocialImage,
   safeJsonLd,
   siteDescription,
   siteName,
@@ -25,15 +26,8 @@ import { getPublishedArticles } from "./seo-data";
 import { getSiteSettings } from "./lib/settings";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const articles = await getPublishedArticles({ limit: 5 });
-  const lead = articles[0];
-  const title = lead
-    ? cleanTitle(`${siteName}: ${lead.seoTitle || lead.title}`)
-    : `${siteName} | सच दिखाने की हिम्मत`;
-  const description = cleanDescription(
-    lead?.seoDescription || lead?.excerpt || siteDescription,
-  );
-  const image = lead?.seoImageUrl || lead?.imageUrl;
+  const title = cleanTitle(`${siteName} | देश, प्रदेश और दुनिया की ताज़ा हिंदी खबरें`);
+  const description = cleanDescription(siteDescription);
   return {
     title: { absolute: title },
     description,
@@ -43,15 +37,13 @@ export async function generateMetadata(): Promise<Metadata> {
       url: absoluteUrl("/"),
       title,
       description,
-      images: image
-        ? [{ url: image, alt: lead?.title || siteName }]
-        : undefined,
+      images: [{ url: defaultSocialImage, alt: siteName }],
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
-      images: image ? [image] : undefined,
+      images: [defaultSocialImage],
     },
   };
 }

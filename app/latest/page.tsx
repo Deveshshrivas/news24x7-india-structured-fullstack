@@ -13,15 +13,11 @@ import {
 import { getPublishedArticles } from "../seo-data";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const articles = await getPublishedArticles({ limit: 5 });
-  const lead = articles[0];
   const title = "सभी समाचार";
   const description = cleanDescription(
-    lead?.seoDescription ||
-      lead?.excerpt ||
-      "NEWS24x7 INDIA की सभी ताज़ा हिंदी खबरें—शीर्षक, न्यूज़ स्लग, विषय और श्रेणी के अनुसार खोजें।",
+    "NEWS24x7 INDIA की सभी ताज़ा हिंदी खबरें — भारत, राज्यों, दुनिया, राजनीति, कारोबार, खेल और मनोरंजन की हर अपडेट एक जगह पढ़ें।",
   );
-  const image = lead?.seoImageUrl || lead?.imageUrl || defaultSocialImage;
+  const image = defaultSocialImage;
   return {
     title,
     description,
@@ -31,7 +27,7 @@ export async function generateMetadata(): Promise<Metadata> {
       title,
       description,
       url: absoluteUrl("/latest"),
-      images: [{ url: image, alt: lead?.title || title }],
+      images: [{ url: image, alt: title }],
     },
     twitter: {
       card: "summary_large_image",

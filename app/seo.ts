@@ -1,6 +1,6 @@
 export const siteName = "NEWS24x7 INDIA";
 export const siteDescription =
-  "देश, प्रदेश, राजनीति, कारोबार, खेल और मनोरंजन की ताज़ा और विश्वसनीय हिंदी खबरें।";
+  "NEWS24x7 INDIA पर पढ़ें भारत, राज्यों और दुनिया की ताज़ा खबरें — राजनीति, कारोबार, शिक्षा, खेल और मनोरंजन की विश्वसनीय हिंदी न्यूज़।";
 
 const configuredUrl =
   process.env.NEXT_PUBLIC_SITE_URL ||

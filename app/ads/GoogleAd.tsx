@@ -69,7 +69,7 @@ export default function GoogleAd({ client, slot, format = "auto", fullWidth = tr
       data-ad-slot={slot}
       data-ad-format={format}
       data-ad-layout-key={layoutKey}
-      data-full-width-responsive={fullWidth ? "true" : "false"}
+      data-full-width-responsive={format === "fluid" ? undefined : fullWidth ? "true" : "false"}
     />
   );
 }

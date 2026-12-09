@@ -55,6 +55,20 @@ test('articleInline and articleBottom show uploaded midArticle and homeBottom ca
  assert.match(midHtml, /\/mid\.png/);
  assert.match(bottomHtml, /\/bottom\.png/);
 });
+test('articleInText AdUnit renders fluid layout-key attributes without full-width-responsive', () => {
+ const html = renderToStaticMarkup(React.createElement(AdUnit, {
+  client: 'ca-pub-1979035915333459',
+  slot: '3539229565',
+  placement: 'articleInText',
+  format: 'fluid',
+  layoutKey: '-ht-e+18-4h+8r',
+ }));
+ assert.match(html, /siteAd-articleInText/);
+ assert.match(html, /data-ad-slot="3539229565"/);
+ assert.match(html, /data-ad-format="fluid"/);
+ assert.match(html, /data-ad-layout-key="-ht-e\+18-4h\+8r"/);
+ assert.doesNotMatch(html, /data-full-width-responsive/);
+});
 test('articleLeftTop does not duplicate single primary sidebar banner while articleRightTop shows it', async () => {
  global.fetch = async () => ({ok:true,json:async()=>({items:[{placement:'sidebar',imageUrl:'/primary-sidebar.png',name:'Primary'}]})});
  const leftTop = renderToStaticMarkup(await AdPlacement({placement:'articleLeftTop'}));

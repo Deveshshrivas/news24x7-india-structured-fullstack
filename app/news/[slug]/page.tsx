@@ -98,7 +98,17 @@ export default async function ArticlePage({
   const categoryTags = [...new Set((a.categories?.length ? a.categories : [a.category]).filter(Boolean))];
   const spoken = [a.category, a.title, a.excerpt, ...paragraphs].join("। ");
 
-  const inlineAfterIndex = paragraphs.length >= 4 ? 1 : 0;
+  const inTextAfterIndex = paragraphs.length >= 4 ? 1 : 0;
+  const inlineAfterIndex = paragraphs.length >= 4 ? Math.max(2, paragraphs.length - 2) : -1;
+  const inTextAd = (
+    <AdUnit
+      client="ca-pub-1979035915333459"
+      slot="3539229565"
+      placement="articleInText"
+      format="fluid"
+      layoutKey="-ht-e+18-4h+8r"
+    />
+  );
   const leftBetweenAd = <AdUnit client="ca-pub-1979035915333459" slot="2077139935" placement="articleLeftMid" />;
   const leftExtraAd = wordCount >= 800 ? <AdPlacement placement="articleLeftExtra" /> : null;
   const leftBottomAd = <AdPlacement placement="articleLeftBottom" />;
@@ -152,7 +162,11 @@ export default async function ArticlePage({
           )}
           <div className="articleBody">
             {paragraphs.map((p, i) => (
-              <div key={i}><p>{p}</p>{i===inlineAfterIndex && paragraphs.length>=2 && <AdPlacement placement="articleInline"/>}</div>
+              <div key={i}>
+                <p>{p}</p>
+                {i === inTextAfterIndex && paragraphs.length >= 2 && inTextAd}
+                {i === inlineAfterIndex && <AdPlacement placement="articleInline" />}
+              </div>
             ))}
           </div>
           {youtubeId && <section className="articleYoutube" aria-label="समाचार का YouTube वीडियो">

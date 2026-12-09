@@ -48,3 +48,10 @@ test('separate top banner renders independently of uploaded header campaign', as
  assert.match(html, /headerCampaign/);
  assert.match(html, /siteAd-topBanner/);
 });
+test('articleInline and articleBottom show uploaded midArticle and homeBottom campaigns', async () => {
+ global.fetch = async () => ({ok:true,json:async()=>({items:[{placement:'midArticle',imageUrl:'/mid.png',name:'Mid'},{placement:'homeBottom',imageUrl:'/bottom.png',name:'Bottom'}]})});
+ const midHtml = renderToStaticMarkup(await AdPlacement({placement:'articleInline'}));
+ const bottomHtml = renderToStaticMarkup(await AdPlacement({placement:'articleBottom'}));
+ assert.match(midHtml, /\/mid\.png/);
+ assert.match(bottomHtml, /\/bottom\.png/);
+});

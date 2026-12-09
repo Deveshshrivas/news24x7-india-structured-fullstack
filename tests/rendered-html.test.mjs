@@ -13,9 +13,13 @@ test("standard Next.js renders production Hindi HTML", async context => {
   const api=createServer((request,response)=>{
     response.setHeader('Content-Type','application/json');
     if(request.url==='/auth/me'){response.statusCode=401;response.end('{"detail":"Not authenticated"}');return}
+    if(request.url==='/ads'){
+      response.end(JSON.stringify({items:[{id:'ad-mid',name:'Mid Ad',placement:'midArticle',imageUrl:'/mid-ad.webp',link:''},{id:'ad-bottom',name:'Bottom Ad',placement:'homeBottom',imageUrl:'/bottom-ad.webp',link:''}]}));
+      return;
+    }
     if(request.url?.startsWith('/articles/deleted-check-slug')){
       if(!articlePresent){response.statusCode=404;response.end('{"detail":"News not found"}');return}
-      response.end(JSON.stringify({id:'test-id-1',slug:'deleted-check-slug',title:'Deleted Check Story Title',category:'देश-दुनिया',categories:['देश-दुनिया','जयपुर'],excerpt:'Excerpt text for deleted check story',body:'Body paragraph for deleted check story that is long enough.',author:'Test Author',publishedAt:'2026-12-09T00:00:00.000Z',views:142,seoKeywords:'देश-दुनिया',imageUrl:'/logo.webp',media:[{id:'vid-1',type:'video',name:'clip.mp4',size:23757657,url:'/api/backend/articles/test-id-1/media/vid-1'}]}));
+      response.end(JSON.stringify({id:'test-id-1',slug:'deleted-check-slug',title:'Deleted Check Story Title',category:'देश-दुनिया',categories:['देश-दुनिया','जयपुर'],excerpt:'Excerpt text for deleted check story',body:'First paragraph for deleted check story.\n\nSecond paragraph so inline ad mounts cleanly.\n\nThird paragraph.\n\nFourth paragraph for article layout.',author:'Test Author',publishedAt:'2026-12-09T00:00:00.000Z',views:142,seoKeywords:'देश-दुनिया',imageUrl:'/logo.webp',media:[{id:'vid-1',type:'video',name:'clip.mp4',size:23757657,url:'/api/backend/articles/test-id-1/media/vid-1'}]}));
       return;
     }
     if(request.url?.startsWith('/articles?')){
@@ -81,6 +85,8 @@ test("standard Next.js renders production Hindi HTML", async context => {
     assert.match(articleHtml,/संबंधित समाचार/);
     assert.match(articleHtml,/Sample Trending Story Headline/);
     assert.match(articleHtml,/जयपुर/);
+    assert.match(articleHtml,/\/mid-ad\.webp/);
+    assert.match(articleHtml,/\/bottom-ad\.webp/);
 
     articlePresent=false;
     const afterDelete=await fetch(`${base}/news/deleted-check-slug`);

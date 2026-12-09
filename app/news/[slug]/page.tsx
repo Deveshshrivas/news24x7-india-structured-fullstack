@@ -60,7 +60,6 @@ export default async function ArticlePage({
   const paragraphs = a.body.split(/\n\s*\n/).filter(Boolean);
   const readingMinutes = Math.max(1, Math.ceil(a.body.trim().split(/\s+/).length / 180));
   const wordCount = a.body.trim().split(/\s+/).length;
-  const extendedAds = wordCount >= 600;
   const publishedDate = a.publishedAt ? new Date(a.publishedAt) : null;
   const youtubeId = youtubeVideoId(a.youtubeUrl);
   const currentSlug = a.slug || slug;
@@ -85,20 +84,21 @@ export default async function ArticlePage({
   const categoryTags = [...new Set((a.categories?.length ? a.categories : [a.category]).filter(Boolean))];
   const spoken = [a.category, a.title, a.excerpt, ...paragraphs].join("। ");
 
+  const inlineAfterIndex = paragraphs.length >= 4 ? 1 : 0;
   const leftTopAd = <AdPlacement placement="articleLeftTop" />;
-  const leftBottomAd = (extendedAds || wordCount >= 1000) ? (
+  const leftBottomAd = (
     <>
-      {extendedAds && <AdPlacement placement="articleLeftBottom" />}
-      {wordCount >= 1000 && <AdPlacement placement="articleLeftExtra" />}
+      <AdPlacement placement="articleLeftBottom" />
+      {wordCount >= 800 && <AdPlacement placement="articleLeftExtra" />}
     </>
-  ) : undefined;
+  );
   const rightTopAd = <AdPlacement placement="articleRightTop" />;
-  const rightBottomAd = (extendedAds || wordCount >= 1000) ? (
+  const rightBottomAd = (
     <>
-      {extendedAds && <AdPlacement placement="articleRightBottom" />}
-      {wordCount >= 1000 && <AdPlacement placement="articleRightExtra" />}
+      <AdPlacement placement="articleRightBottom" />
+      {wordCount >= 800 && <AdPlacement placement="articleRightExtra" />}
     </>
-  ) : undefined;
+  );
 
   return (
     <main className="articlePage">
@@ -149,7 +149,7 @@ export default async function ArticlePage({
           )}
           <div className="articleBody">
             {paragraphs.map((p, i) => (
-              <div key={i}><p>{p}</p>{i===3 && paragraphs.length>=8 && <AdPlacement placement="articleInline"/>}</div>
+              <div key={i}><p>{p}</p>{i===inlineAfterIndex && paragraphs.length>=2 && <AdPlacement placement="articleInline"/>}</div>
             ))}
           </div>
           {youtubeId && <section className="articleYoutube" aria-label="समाचार का YouTube वीडियो">

@@ -12,28 +12,59 @@ export default function GoogleAd({ client, slot, format = "auto", fullWidth = tr
 
   useEffect(() => {
     // GoogleAdScript in the root layout owns loading the script once.
-    
-    if (!element.current) return;
     const ins = element.current;
-    
-    const observer = new IntersectionObserver((entries) => {
-      if (entries[0].isIntersecting && ins.offsetWidth > 0 && !ins.dataset.requested) {
-        ins.dataset.requested = 'true';
-        observer.disconnect();
-        try { (window.adsbygoogle = window.adsbygoogle || []).push({}); }
-        catch (error) { console.error('AdSense error:', error); }
+    if (!ins) return;
+
+    let visible = false;
+
+    const tryRequest = () => {
+      if (!visible || ins.dataset.requested || ins.dataset.adsbygoogleStatus) return false;
+      if (ins.offsetWidth <= 0) return false;
+      ins.dataset.requested = "true";
+      try {
+        (window.adsbygoogle = window.adsbygoogle || []).push({});
+      } catch (error) {
+        console.error("AdSense error:", error);
       }
-    }, { rootMargin: '200px' });
-    
+      return true;
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          visible = true;
+          if (tryRequest()) {
+            observer.disconnect();
+            resizeObserver?.disconnect();
+          }
+        }
+      },
+      { rootMargin: "250px" },
+    );
+
+    const resizeObserver =
+      typeof ResizeObserver !== "undefined"
+        ? new ResizeObserver(() => {
+            if (tryRequest()) {
+              observer.disconnect();
+              resizeObserver?.disconnect();
+            }
+          })
+        : null;
+
     observer.observe(ins);
-    return () => observer.disconnect();
+    resizeObserver?.observe(ins);
+    return () => {
+      observer.disconnect();
+      resizeObserver?.disconnect();
+    };
   }, [client, slot]);
 
   return (
     <ins
       ref={element}
       className="adsbygoogle"
-      style={{ display: "block", ...(style || {}) }}
+      style={{ display: "block", width: "100%", ...(style || {}) }}
       data-ad-client={client}
       data-ad-slot={slot}
       data-ad-format={format}

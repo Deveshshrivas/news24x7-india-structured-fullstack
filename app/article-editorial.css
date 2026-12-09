@@ -10,7 +10,7 @@
 }
 
 .articleProgressTrack {
-  position: fixed;
+  position: sticky;
   top: 0;
   left: 0;
   right: 0;
@@ -562,6 +562,27 @@
 [data-theme="dark"] .railRankItem:hover h3,
 [data-theme="dark"] .articleRelatedCard:hover h3 { color: #ff7a85; }
 [data-theme="dark"] .railUtilityCard { background: linear-gradient(145deg, #0b1420, #16263b); border-color: #2f425c; }
+
+@media (max-width: 1279px) and (min-width: 1024px) {
+  .railBox {
+    padding: 12px;
+  }
+  .railStoryItem {
+    grid-template-columns: 62px minmax(0, 1fr);
+    gap: 8px;
+  }
+  .railThumbWrap {
+    width: 62px;
+    height: 46px;
+  }
+  .railRankItem {
+    grid-template-columns: 24px minmax(0, 1fr);
+    gap: 8px;
+  }
+  .railRankItem > b {
+    font-size: 18px;
+  }
+}
 
 @media (max-width: 1023px) {
   .railAdSlot {

@@ -27,7 +27,7 @@ const fetchPublishedArticles = cache(
     if (category) query.set("category", category);
     try {
       const response = await fetch(`${backend}/articles?${query}`, {
-        next: { revalidate: 30 },
+        cache: "no-store",
       });
       if (!response.ok) return [];
       const data = await response.json();

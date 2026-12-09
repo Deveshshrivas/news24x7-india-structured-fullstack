@@ -5,6 +5,11 @@ const pendingMap = new Map<number, Promise<unknown[]>>();
 let countCache = {count: 0, expires: 0};
 let pendingCount: Promise<number>|undefined;
 
+export function invalidateSitemapCache() {
+  cache.clear();
+  countCache = {count: 0, expires: 0};
+}
+
 export async function sitemapArticleCount() {
   if (countCache.expires > Date.now()) return countCache.count;
   return pendingCount ??= db.collection('articles').countDocuments({status:'published'}).then(c => {

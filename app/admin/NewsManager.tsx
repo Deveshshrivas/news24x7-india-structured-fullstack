@@ -146,9 +146,18 @@ export default function NewsManager({
   }
   async function remove(x: Item) {
     if (!confirm(text(`“${x.title}” हटाएँ?`, `Delete “${x.title}”?`))) return;
-    await fetch(`/api/backend/articles/${x.id}`, { method: "DELETE" });
-    load();
-    notify(text("खबर हटाई गई", "News deleted"));
+    try {
+      const r = await fetch(`/api/backend/articles/${x.id}`, { method: "DELETE" });
+      if (r.ok) {
+        await load();
+        notify(text("खबर हटाई गई", "News deleted"));
+      } else {
+        const result = await r.json().catch(() => null);
+        notify(result?.detail || text("खबर हटाई नहीं जा सकी", "Could not delete news"));
+      }
+    } catch {
+      notify(text("कनेक्शन त्रुटि। कृपया पुनः प्रयास करें।", "Connection error. Please try again."));
+    }
   }
   if (mode === "create" || editing)
     return (

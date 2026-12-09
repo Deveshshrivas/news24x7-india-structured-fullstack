@@ -4,6 +4,8 @@ import Link from "next/link";
 import { demoNews } from "../../demo-news";
 import { getPublishedArticles } from "../../seo-data";
 
+export const dynamic = "force-dynamic";
+
 export default async function Category({
   params,
 }: {

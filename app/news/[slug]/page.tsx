@@ -27,11 +27,13 @@ type Article = {
   authorId?: string;
   publishedAt?: string;
 };
+export const dynamic = "force-dynamic";
+
 async function getArticle(slug: string): Promise<Article | null> {
   try {
     const r = await fetch(
       `${process.env.BACKEND_URL || "http://localhost:8000"}/articles/${encodeURIComponent(slug)}`,
-      { next: { revalidate: 60 } },
+      { cache: "no-store" },
     );
     if (r.ok) return r.json();
   } catch {}

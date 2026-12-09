@@ -9,9 +9,15 @@ const developmentPreviewMeta =
 test("standard Next.js renders production Hindi HTML", async context => {
   process.env.NODE_ENV='production';
   // Isolated API fixture: migration tests never write to the production database.
+  let articlePresent = true;
   const api=createServer((request,response)=>{
     response.setHeader('Content-Type','application/json');
     if(request.url==='/auth/me'){response.statusCode=401;response.end('{"detail":"Not authenticated"}');return}
+    if(request.url?.startsWith('/articles/deleted-check-slug')){
+      if(!articlePresent){response.statusCode=404;response.end('{"detail":"News not found"}');return}
+      response.end(JSON.stringify({id:'test-id-1',slug:'deleted-check-slug',title:'Deleted Check Story Title',category:'देश-दुनिया',excerpt:'Excerpt text for deleted check story',body:'Body paragraph for deleted check story that is long enough.',author:'Test Author',publishedAt:'2026-12-09T00:00:00.000Z',seoKeywords:'देश-दुनिया'}));
+      return;
+    }
     response.end(JSON.stringify(request.url==='/health'?{ok:true}:{items:[],total:0}));
   });
   await new Promise(resolve=>api.listen(0,'127.0.0.1',resolve));
@@ -47,4 +53,12 @@ test("standard Next.js renders production Hindi HTML", async context => {
     const health=await fetch(`${base}/api/backend/health`);
     assert.equal(health.status,200);
     assert.deepEqual(await health.json(),{ok:true});
+
+    const beforeDelete=await fetch(`${base}/news/deleted-check-slug`);
+    assert.equal(beforeDelete.status,200);
+    assert.match(await beforeDelete.text(),/Deleted Check Story Title/);
+
+    articlePresent=false;
+    const afterDelete=await fetch(`${base}/news/deleted-check-slug`);
+    assert.equal(afterDelete.status,404);
 });

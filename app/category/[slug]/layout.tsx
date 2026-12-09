@@ -8,6 +8,8 @@ import {
 } from "../../seo";
 import { getPublishedArticles } from "../../seo-data";
 
+export const dynamic = "force-dynamic";
+
 function categoryName(slug: string) {
   try {
     return decodeURIComponent(slug);

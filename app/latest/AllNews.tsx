@@ -36,7 +36,7 @@ export default function AllNews(){
     async function load(){
       setLoading(true);
       try{
-        const response=await fetch(`/api/backend/articles?${p}`);
+        const response=await fetch(`/api/backend/articles?${p}`,{cache:"no-store"});
         if(!response.ok)throw Error();
         const data=await response.json();
         if(!active)return;

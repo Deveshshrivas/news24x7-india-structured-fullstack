@@ -5,7 +5,7 @@ export const paperDate=(day:string)=>new Intl.DateTimeFormat('hi-IN',{timeZone:'
 export async function paperData<T>(path:string):Promise<T|null>{
   try {
     const backend=(process.env.BACKEND_URL||'http://localhost:8000').replace(/\/$/,'');
-    const response=await fetch(`${backend}/epaper${path}`,{next:{revalidate:120}});
+    const response=await fetch(`${backend}/epaper${path}`,{cache:'no-store'});
     if(response.status===404||response.status===400)return null;
     if(!response.ok)throw new Error('E-paper is temporarily unavailable');
     return response.json();

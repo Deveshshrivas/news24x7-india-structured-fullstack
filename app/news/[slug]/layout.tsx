@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { cache } from "react";
 import {
   absoluteUrl,
@@ -9,6 +10,8 @@ import {
   siteName,
   siteUrl,
 } from "../../seo";
+
+export const dynamic = "force-dynamic";
 
 type SeoArticle = {
   title: string;
@@ -25,19 +28,25 @@ type SeoArticle = {
   seoImageUrl?: string;
 };
 
+type SeoArticleLookup = {
+  article: SeoArticle | null;
+  missing: boolean;
+};
+
 const getSeoArticle = cache(
-  async (slug: string): Promise<SeoArticle | null> => {
+  async (slug: string): Promise<SeoArticleLookup> => {
     try {
       const backend = (
         process.env.BACKEND_URL || "http://localhost:8000"
       ).replace(/\/$/, "");
       const response = await fetch(
         `${backend}/articles/${encodeURIComponent(slug)}?track_view=false`,
-        { next: { revalidate: 60 } },
+        { cache: "no-store" },
       );
-      if (response.ok) return await response.json();
+      if (response.ok) return { article: await response.json(), missing: false };
+      if (response.status === 404) return { article: null, missing: true };
     } catch {}
-    return null;
+    return { article: null, missing: false };
   },
 );
 
@@ -47,7 +56,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const article = await getSeoArticle(slug);
+  const { article } = await getSeoArticle(slug);
   const canonicalPath = `/news/${encodeURIComponent(article?.slug || slug)}`;
   if (!article)
     return {
@@ -117,7 +126,8 @@ export default async function NewsLayout({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const article = await getSeoArticle(slug);
+  const { article, missing } = await getSeoArticle(slug);
+  if (missing) notFound();
   if (!article) return children;
   const pageUrl = absoluteUrl(`/news/${encodeURIComponent(article.slug || slug)}`);
   const schema = {

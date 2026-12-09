@@ -1,5 +1,5 @@
 import BrandLogo from '../BrandLogo';
-export const revalidate = 120;
+export const dynamic = 'force-dynamic';
 import Link from 'next/link';
 import {paperData,paperDate,type Edition} from './data';
 

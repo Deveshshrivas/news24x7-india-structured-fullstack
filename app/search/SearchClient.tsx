@@ -22,7 +22,7 @@ export default function SearchClient(){
       if(!term){setResults([]);return;}
       setLoading(true);
       try{
-        const response=await fetch(`/api/backend/articles?limit=50&q=${encodeURIComponent(term)}`);
+        const response=await fetch(`/api/backend/articles?limit=50&q=${encodeURIComponent(term)}`,{cache:"no-store"});
         if(!response.ok)throw Error();
         const data=await response.json();
         if(active)setResults(data.items??[]);

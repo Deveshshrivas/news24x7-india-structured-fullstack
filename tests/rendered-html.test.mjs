@@ -191,4 +191,8 @@ test("standard Next.js renders production Hindi HTML", async context => {
     assert.match(devHtml,/<iframe[^>]+src="https:\/\/deveshshrivas\.github\.io\/"/);
     assert.match(devHtml,/class="siteFooter"/);
     assert.match(devHtml,/href="\/developer"/);
+    assert.doesNotMatch(devHtml,/adsbygoogle/);
+    assert.doesNotMatch(devHtml,/googlesyndication/);
+    assert.doesNotMatch(devHtml,/publicPageAd/);
+    assert.doesNotMatch(devHtml,/siteAd/);
 });

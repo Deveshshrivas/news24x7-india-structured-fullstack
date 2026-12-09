@@ -337,6 +337,13 @@
   border-color: #334155;
 }
 
+body:has(.developerPage) :is(.siteAd, .publicPageAd, .google-auto-placed, ins.adsbygoogle, ins.adsbygoogle-noablate, iframe[id^="aswift_"], iframe[id^="google_esf"]) {
+  display: none !important;
+  visibility: hidden !important;
+  height: 0 !important;
+  pointer-events: none !important;
+}
+
 @media (max-width: 960px) {
   .devArchGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));

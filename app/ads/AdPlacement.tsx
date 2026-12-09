@@ -38,8 +38,8 @@ export default async function AdPlacement({placement, header = false}: {placemen
  const matching = mappedPlacement
   ? banners.filter(item => item.placement === mappedPlacement && item.imageUrl?.trim())
   : [];
- const isSecondarySidebar = placement === 'articleLeftBottom' || placement === 'articleRightBottom' || placement === 'articleLeftExtra' || placement === 'articleRightExtra';
- const campaign = isSecondarySidebar ? matching[1] : placement === 'articleLeftTop' ? (matching[1] ?? matching[0]) : matching[0];
+ const isSecondarySidebar = placement === 'articleLeftTop' || placement === 'articleLeftBottom' || placement === 'articleRightBottom' || placement === 'articleLeftExtra' || placement === 'articleRightExtra';
+ const campaign = isSecondarySidebar ? matching[1] : matching[0];
 
  if (campaign?.imageUrl) {
   const image = (

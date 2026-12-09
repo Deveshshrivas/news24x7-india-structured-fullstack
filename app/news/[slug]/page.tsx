@@ -99,7 +99,6 @@ export default async function ArticlePage({
   const spoken = [a.category, a.title, a.excerpt, ...paragraphs].join("। ");
 
   const inlineAfterIndex = paragraphs.length >= 4 ? 1 : 0;
-  const leftTopAd = <AdPlacement placement="articleLeftTop" />;
   const leftBetweenAd = <AdUnit client="ca-pub-1979035915333459" slot="2077139935" placement="articleLeftMid" />;
   const leftExtraAd = wordCount >= 800 ? <AdPlacement placement="articleLeftExtra" /> : null;
   const leftBottomAd = <AdPlacement placement="articleLeftBottom" />;
@@ -118,7 +117,6 @@ export default async function ArticlePage({
           trending={trending}
           latest={latest}
           moreNews={moreNews}
-          topAd={leftTopAd}
           betweenAd={leftBetweenAd}
           extraAd={leftExtraAd}
           bottomAd={leftBottomAd}

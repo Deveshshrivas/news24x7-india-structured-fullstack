@@ -12,10 +12,10 @@ import {getPublishedArticles} from "../../seo-data";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import ArticleReader from "./ArticleReader";
-import ArticleTools from "./ArticleTools";
 import ReadingProgressBar from "./ReadingProgressBar";
 import ReadingTracker from "./ReadingTracker";
 import AdPlacement from "../../ads/AdPlacement";
+import AdUnit from "../../ads/AdUnit";
 import ShareButtons from "./ShareButtons";
 import ArticleVideoPlayer from "./ArticleVideoPlayer";
 import { ArticleLeftRail, ArticleRightRail, RelatedArticlesSection } from "./ArticleSidebars";
@@ -86,6 +86,7 @@ export default async function ArticlePage({
 
   const inlineAfterIndex = paragraphs.length >= 4 ? 1 : 0;
   const leftTopAd = <AdPlacement placement="articleLeftTop" />;
+  const leftBetweenAd = <AdUnit client="ca-pub-1979035915333459" slot="2077139935" placement="articleLeftMid" />;
   const leftBottomAd = (
     <>
       <AdPlacement placement="articleLeftBottom" />
@@ -93,6 +94,7 @@ export default async function ArticlePage({
     </>
   );
   const rightTopAd = <AdPlacement placement="articleRightTop" />;
+  const rightBetweenAd = <AdUnit client="ca-pub-1979035915333459" slot="2077139935" placement="articleRightMid" />;
   const rightBottomAd = (
     <>
       <AdPlacement placement="articleRightBottom" />
@@ -110,6 +112,7 @@ export default async function ArticlePage({
           trending={trending}
           latest={latest}
           topAd={leftTopAd}
+          betweenAd={leftBetweenAd}
           bottomAd={leftBottomAd}
         />
         <article className="articleMainColumn">
@@ -136,12 +139,6 @@ export default async function ArticlePage({
             <b>{a.author}</b>
             {publishedDate && !Number.isNaN(publishedDate.getTime()) && <time dateTime={publishedDate.toISOString()}>{publishedDate.toLocaleString("hi-IN", {timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short"})} IST</time>}
             <span>लगभग {readingMinutes} मिनट में पढ़ें</span>
-            {typeof a.views === "number" && a.views > 0 && (
-              <span>{a.views.toLocaleString("hi-IN")} बार पढ़ा गया</span>
-            )}
-          </div>
-          <div className="articleReadingToolbar">
-            <ArticleTools />
           </div>
           <ArticleReader text={spoken} />
           {a.imageUrl && (
@@ -210,6 +207,7 @@ export default async function ArticlePage({
         <ArticleRightRail
           mostRead={mostRead}
           topAd={rightTopAd}
+          betweenAd={rightBetweenAd}
           bottomAd={rightBottomAd}
         />
       </div>

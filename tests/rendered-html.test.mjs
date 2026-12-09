@@ -76,8 +76,12 @@ test("standard Next.js renders production Hindi HTML", async context => {
     assert.match(articleHtml,/articleVideoPreview/);
     assert.match(articleHtml,/articleVideoPlayBtn/);
     assert.match(articleHtml,/articleProgressTrack/);
-    assert.match(articleHtml,/articleTools/);
-    assert.match(articleHtml,/लिंक कॉपी करें/);
+    assert.doesNotMatch(articleHtml,/articleTools/);
+    assert.doesNotMatch(articleHtml,/लिंक कॉपी करें/);
+    assert.doesNotMatch(articleHtml,/बार पढ़ा गया/);
+    assert.match(articleHtml,/data-ad-slot="2077139935"/);
+    assert.match(articleHtml,/siteAd-articleLeftMid/);
+    assert.match(articleHtml,/siteAd-articleRightMid/);
     assert.match(articleHtml,/आज की ट्रेंडिंग/);
     assert.match(articleHtml,/ताज़ा खबरें/);
     assert.match(articleHtml,/सबसे ज़्यादा पढ़ी गई/);

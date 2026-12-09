@@ -34,15 +34,19 @@ export function ArticleLeftRail({
   trending,
   latest,
   topAd,
+  betweenAd,
   bottomAd,
 }: {
   trending: SeoArticleSummary[];
   latest: SeoArticleSummary[];
   topAd?: ReactNode;
+  betweenAd?: ReactNode;
   bottomAd?: ReactNode;
 }) {
   return (
     <aside className="articleRail articleRailLeft" aria-label="आज की ट्रेंडिंग और ताज़ा खबरें">
+      {topAd && <div className="railAdSlot">{topAd}</div>}
+
       {!!trending.length && (
         <section className="railBox railTrending">
           <div className="railHeader">
@@ -74,7 +78,7 @@ export function ArticleLeftRail({
         </section>
       )}
 
-      {topAd && <div className="railAdSlot">{topAd}</div>}
+      {betweenAd && <div className="railAdSlot">{betweenAd}</div>}
 
       {!!latest.length && (
         <section className="railBox railLatest">
@@ -104,10 +108,12 @@ export function ArticleLeftRail({
 export function ArticleRightRail({
   mostRead,
   topAd,
+  betweenAd,
   bottomAd,
 }: {
   mostRead: SeoArticleSummary[];
   topAd?: ReactNode;
+  betweenAd?: ReactNode;
   bottomAd?: ReactNode;
 }) {
   return (
@@ -133,6 +139,8 @@ export function ArticleRightRail({
           </div>
         </section>
       )}
+
+      {betweenAd && <div className="railAdSlot">{betweenAd}</div>}
 
       <section className="railBox railCategories">
         <div className="railHeader">

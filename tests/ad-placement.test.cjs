@@ -25,12 +25,13 @@ test('header uses uploaded campaign without mounting Google slot', async () => {
  assert.match(html, /banner.png/);
  assert.doesNotMatch(html, /adsbygoogle/);
 });
-test('header uses horizontal Google fallback without a matching banner', async () => {
+test('header uses responsive auto AdSense slot 2080622323 without a matching banner', async () => {
  for(const items of [[],[{placement:'sidebar',imageUrl:'/sidebar.png'}],[{placement:'homeTop',imageUrl:''}]]) {
   const html = await header(items);
   assert.match(html, /adsbygoogle/);
-  assert.match(html, /data-ad-format="horizontal"/);
-  assert.match(html, /data-full-width-responsive="false"/);
+  assert.match(html, /data-ad-slot="2080622323"/);
+  assert.match(html, /data-ad-format="auto"/);
+  assert.match(html, /data-full-width-responsive="true"/);
  }
 });
 test('incomplete campaign does not mask an older valid header banner', async () => {

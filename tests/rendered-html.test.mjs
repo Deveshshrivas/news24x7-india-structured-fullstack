@@ -121,6 +121,8 @@ test("standard Next.js renders production Hindi HTML", async context => {
       .flatMap(([,json])=>JSON.parse(json)['@graph'] ?? [])
       .find(node=>node['@type']==='NewsArticle');
     assert.match(articleSchema.image[0],/^https?:\/\/[^/]+\/logo\.webp$/);
+    assert.match(articleSchema.publisher.logo.url,/\/icon\.png$/);
+    assert.equal((await fetch(`${base}/icon.png`)).status,200);
     assert.match(articleHtml,/class="siteFooter"/);
     assert.match(articleHtml,/महत्वपूर्ण लिंक/);
     assert.match(articleHtml,/articleVideoCard/);

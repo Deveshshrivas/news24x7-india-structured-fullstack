@@ -169,7 +169,7 @@ export default async function NewsLayout({
           "@type": "NewsMediaOrganization",
           "@id": `${siteUrl}/#organization`,
           name: siteName,
-          logo: { "@type": "ImageObject", url: absoluteUrl("/news24x7-icon.svg") },
+          logo: { "@type": "ImageObject", url: absoluteUrl("/icon.png") },
         },
       },
       {

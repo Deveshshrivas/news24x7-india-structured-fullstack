@@ -23,7 +23,7 @@
 }
 @media(min-width:1024px) and (max-width:1279px){
  .articleAdLayout{width:min(1260px,calc(100% - 24px));gap:16px}
- .articleAdLayout.hasLeftAds.hasRightAds{grid-template-columns:minmax(205px,235px) minmax(0,1fr) minmax(205px,235px)}
+ .articleAdLayout.hasLeftAds.hasRightAds{grid-template-columns:minmax(220px,255px) minmax(0,1fr) minmax(220px,255px)}
  .articleAdLayout.hasLeftAds.hasRightAds>.articleRailLeft{grid-column:1;grid-row:1}
  .articleAdLayout.hasLeftAds.hasRightAds>article{grid-column:2;grid-row:1}
  .articleAdLayout.hasLeftAds.hasRightAds>.articleRailRight{grid-column:3;grid-row:1}
@@ -62,7 +62,7 @@
 .headerCampaign img{display:block;max-width:100%;max-height:90px;width:auto;height:auto;object-fit:contain}
 .siteAd.siteAd-header,.siteAd.siteAd-topBanner{margin:0 auto;padding:0;border:0;min-height:90px}
 .siteAd.siteAd-header .adsbygoogle,.siteAd.siteAd-topBanner .adsbygoogle{min-height:90px}
-.siteAd.siteAd-header>span,.siteAd.siteAd-topBanner>span{display:none}
+.siteAd.siteAd-header>span,.siteAd.siteAd-topBanner>span{display:none!important}
 .topBannerAd{width:calc(100% - 32px);max-width:1100px;margin:12px auto;min-width:0}
 .topBannerAd:has(.adsbygoogle[data-ad-status="unfilled"]){display:none}
 @media(max-width:900px){

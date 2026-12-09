@@ -68,7 +68,7 @@ export default async function ArticlePage({
     items.filter((item) => item.slug !== currentSlug && (!a.id || item.id !== a.id));
 
   const [reporter, rawTrending, rawMostRead, rawLatest, rawRelated] = await Promise.all([
-    a.authorId ? getReporter(a.authorId).catch(() => null) : Promise.resolve(null),
+    a.authorId ? getReporter(a.authorId, 1, true).catch(() => null) : Promise.resolve(null),
     getPublishedArticles({ limit: 8, sort: "engagement" }),
     getPublishedArticles({ limit: 8, sort: "views" }),
     getPublishedArticles({ limit: 12, sort: "latest" }),

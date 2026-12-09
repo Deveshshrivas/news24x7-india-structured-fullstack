@@ -36,7 +36,12 @@ articlesRouter.get("/",asyncRoute(async(request:AuthedRequest,response)=>{
   if(request.query.category)query.category=String(request.query.category);
   const search=String(request.query.q||"").trim().slice(0,120);if(search){const escaped=escapeRegex(search),slugTerm=escapeRegex(search.replace(/[\s_]+/g,"-"));query.$or=["title","excerpt","category","author_name","seo_keywords"].map(field=>({[field]:{$regex:escaped,$options:"i"}})).concat([{slug:{$regex:slugTerm,$options:"i"}}])}
   const sort:Record<string,1|-1>=request.query.sort==="views"?{views:-1,published_at:-1,_id:-1}:{published_at:-1,_id:-1};
-  const collection=db.collection("articles");const [total,items,categories]=await Promise.all([collection.countDocuments(query),collection.find(query).sort(sort).skip((page-1)*limit).limit(limit).toArray(),collection.distinct("category",{status:"published"})]);
+  const collection=db.collection("articles");
+  if(request.query.compact==="true"&&request.query.admin!=="true"){
+    const items=await collection.find(query,{projection:{body:0,legacy_html:0,legacy_image_urls:0,media:0}}).sort(sort).skip((page-1)*limit).limit(limit).toArray();
+    response.set("Cache-Control","no-store").json({items:items.map(item=>articleResponse(item)),page,limit});return;
+  }
+  const [total,items,categories]=await Promise.all([collection.countDocuments(query),collection.find(query).sort(sort).skip((page-1)*limit).limit(limit).toArray(),collection.distinct("category",{status:"published"})]);
   response.set("Cache-Control", "no-store").json({items:items.map(item=>articleResponse(item,request.query.admin==="true")),page,limit,total,pages:Math.max(1,Math.ceil(total/limit)),categories});
 }));
 articlesRouter.get("/:itemId/image",asyncRoute(async(request:AuthedRequest,response)=>{const row=await db.collection("articles").findOne({_id:objectId(routeParam(request.params.itemId)),image_file_id:{$exists:true}});if(!row?.image_file_id)throw new AppError(404,"Image not found");if(row.status!=="published"){const user=await getCurrentUser(request);const allowed=rolePermissions[user.role]??new Set();if(!allowed.has("*")&&!allowed.has("articles"))throw new AppError(403,"Insufficient permission");assertArticleAccess(user,row)}response.set({"Content-Type":row.image_content_type||"image/jpeg","Cache-Control":row.status==="published"?"public, no-cache":"private, no-store"});articleImages.openDownloadStream(row.image_file_id).once("error",error=>response.destroy(error)).pipe(response)}));

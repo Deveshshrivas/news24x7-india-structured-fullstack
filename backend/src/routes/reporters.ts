@@ -26,6 +26,7 @@ reportersRouter.get("/public/:itemId/photo",asyncRoute(async(request,response)=>
 reportersRouter.get("/public/:itemId",asyncRoute(async(request,response)=>{
   const result=await resolvePublicReporter(routeParam(request.params.itemId));
   if(!result)throw new AppError(404,"Reporter not found");
+  if(request.query.profile_only==="true"){response.json({profile:result.profile,items:[],page:1,pages:1,total:0});return;}
   const page=Math.max(1,Math.min(10000,Math.floor(Number(request.query.page)||1)));
   const query={author_id:result.authorId,status:"published"};
   const total=result.authorId?await db.collection("articles").countDocuments(query):0;

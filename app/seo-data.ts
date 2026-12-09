@@ -23,6 +23,7 @@ const fetchPublishedArticles = cache(
       page: "1",
       limit: String(Math.min(50, Math.max(1, limit))),
       sort,
+      compact: "true",
     });
     if (category) query.set("category", category);
     try {

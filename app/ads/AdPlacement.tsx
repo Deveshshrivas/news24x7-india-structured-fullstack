@@ -1,25 +1,30 @@
-﻿import AdUnit from './AdUnit';
-import type { ReactNode } from 'react';
+﻿import { cache, type ReactNode } from 'react';
+import AdUnit from './AdUnit';
 const units={homeTop:'ADSENSE_HOME_TOP_SLOT',homeBottom:'ADSENSE_HOME_BOTTOM_SLOT',sidebar:'ADSENSE_SIDEBAR_SLOT',articleInline:'ADSENSE_ARTICLE_INLINE_SLOT',articleBottom:'ADSENSE_ARTICLE_BOTTOM_SLOT',publicBottom:'ADSENSE_PUBLIC_BOTTOM_SLOT',articleLeftTop:'ADSENSE_ARTICLE_LEFT_TOP_SLOT',articleLeftBottom:'ADSENSE_ARTICLE_LEFT_BOTTOM_SLOT',articleRightTop:'ADSENSE_ARTICLE_RIGHT_TOP_SLOT',articleRightBottom:'ADSENSE_ARTICLE_RIGHT_BOTTOM_SLOT',articleFooter:'ADSENSE_ARTICLE_FOOTER_SLOT',articleLeftExtra:'ADSENSE_ARTICLE_LEFT_EXTRA_SLOT',articleRightExtra:'ADSENSE_ARTICLE_RIGHT_EXTRA_SLOT'} as const;
 export function adConfigured(_placement:keyof typeof units){return true;}
 
 type Banner = {name?: string; placement: string; imageUrl?: string; link?: string};
 
-export default async function AdPlacement({placement, header = false}: {placement:keyof typeof units, fallback?: ReactNode, header?: boolean}){
- let campaign: Banner | undefined;
+const getActiveBanners = cache(async (): Promise<Banner[]> => {
  try {
   const backend = (process.env.BACKEND_URL || 'http://localhost:8000').replace(/\/$/, '');
   const res = await fetch(`${backend}/ads`, {cache: 'no-store'});
   if (res.ok) {
    const data: {items?: Banner[]} = await res.json();
-   const mappedPlacement = placement === 'homeTop' ? 'homeTop' : placement === 'homeBottom' ? 'homeBottom' : placement.includes('Inline') ? 'midArticle' : placement === 'sidebar' || placement.includes('Right') || placement.includes('Left') ? 'sidebar' : null;
-   // The public endpoint returns active campaigns, newest first. Skip entries
-   // without an image so an incomplete campaign cannot mask a usable banner.
-   campaign = data.items?.find(item => item.placement === mappedPlacement && item.imageUrl?.trim());
+   return data.items ?? [];
   }
  } catch {
   // Keep the Google fallback available if the campaign service is unavailable.
  }
+ return [];
+});
+
+export default async function AdPlacement({placement, header = false}: {placement:keyof typeof units, fallback?: ReactNode, header?: boolean}){
+ const banners = await getActiveBanners();
+ const mappedPlacement = placement === 'homeTop' ? 'homeTop' : placement === 'homeBottom' ? 'homeBottom' : placement.includes('Inline') ? 'midArticle' : placement === 'sidebar' || placement.includes('Right') || placement.includes('Left') ? 'sidebar' : null;
+ // The public endpoint returns active campaigns, newest first. Skip entries
+ // without an image so an incomplete campaign cannot mask a usable banner.
+ const campaign = banners.find(item => item.placement === mappedPlacement && item.imageUrl?.trim());
 
  if (campaign?.imageUrl) {
   return <a className={header ? 'headerCampaign' : undefined} href={campaign.link || '#'} target="_blank" rel="noopener noreferrer" style={header ? undefined : {display:'block',width:'100%',textAlign:'center',padding:'10px 0'}}>

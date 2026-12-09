@@ -113,9 +113,6 @@ export default async function ArticlePage({
                       src={media.url}
                       title={a.title}
                       videoNumber={videos.findIndex((item) => item.id === media.id) + 1}
-                      totalVideos={videos.length}
-                      name={media.name}
-                      size={media.size}
                       fallbackPoster={a.imageUrl}
                     />
                   ) : (

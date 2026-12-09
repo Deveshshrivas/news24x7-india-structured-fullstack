@@ -7,9 +7,6 @@ type ArticleVideoPlayerProps = {
   src: string;
   title: string;
   videoNumber: number;
-  totalVideos: number;
-  name?: string;
-  size?: number;
   fallbackPoster?: string;
 };
 
@@ -23,26 +20,6 @@ function formatDuration(seconds: number | null): string | null {
     return `${hrs}:${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
   }
   return `${mins}:${String(secs).padStart(2, "0")}`;
-}
-
-function formatSize(bytes?: number): string | null {
-  if (!bytes || !Number.isFinite(bytes) || bytes <= 0) return null;
-  if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-  return `${Math.round(bytes / 1024)} KB`;
-}
-
-function formatQuality(width: number, height: number): string | null {
-  const shortSide = Math.min(width, height);
-  if (shortSide >= 1080) return "Full HD";
-  if (shortSide >= 720) return "HD";
-  if (shortSide >= 480) return "480p";
-  return shortSide > 0 ? `${width}×${height}` : null;
-}
-
-function formatExtension(name?: string): string {
-  if (!name || !name.includes(".")) return "VIDEO";
-  const ext = name.split(".").pop()?.trim().toUpperCase();
-  return ext && ext.length <= 5 ? ext : "VIDEO";
 }
 
 function isFrameVisible(ctx: CanvasRenderingContext2D, width: number, height: number): boolean {
@@ -67,9 +44,6 @@ export default function ArticleVideoPlayer({
   src,
   title,
   videoNumber,
-  totalVideos,
-  name,
-  size,
   fallbackPoster,
 }: ArticleVideoPlayerProps) {
   const cardRef = useRef<HTMLElement | null>(null);
@@ -77,7 +51,6 @@ export default function ArticleVideoPlayer({
   const [playing, setPlaying] = useState(false);
   const [thumbUrl, setThumbUrl] = useState<string>("");
   const [durationSec, setDurationSec] = useState<number | null>(null);
-  const [dimensions, setDimensions] = useState<{ width: number; height: number } | null>(null);
 
   useEffect(() => {
     const node = cardRef.current;
@@ -129,9 +102,6 @@ export default function ArticleVideoPlayer({
       if (cancelled) return;
       if (Number.isFinite(probe.duration) && probe.duration > 0) {
         setDurationSec(probe.duration);
-      }
-      if (probe.videoWidth > 0 && probe.videoHeight > 0) {
-        setDimensions({ width: probe.videoWidth, height: probe.videoHeight });
       }
       const seekTarget =
         Number.isFinite(probe.duration) && probe.duration > 0
@@ -196,10 +166,6 @@ export default function ArticleVideoPlayer({
 
   const previewImage = thumbUrl || fallbackPoster || "";
   const durationLabel = formatDuration(durationSec);
-  const qualityLabel = dimensions ? formatQuality(dimensions.width, dimensions.height) : null;
-  const formatLabel = formatExtension(name);
-  const sizeLabel = formatSize(size);
-  const videoLabel = totalVideos > 1 ? `वीडियो ${videoNumber} / ${totalVideos}` : "वीडियो रिपोर्ट";
 
   return (
     <figure ref={cardRef} className="articleMediaCard articleVideoCard">
@@ -218,9 +184,6 @@ export default function ArticleVideoPlayer({
               if (Number.isFinite(target.duration) && target.duration > 0) {
                 setDurationSec(target.duration);
               }
-              if (target.videoWidth > 0 && target.videoHeight > 0) {
-                setDimensions({ width: target.videoWidth, height: target.videoHeight });
-              }
             }}
           />
         ) : (
@@ -228,14 +191,14 @@ export default function ArticleVideoPlayer({
             type="button"
             className="articleVideoPreview"
             onClick={() => setPlaying(true)}
-            aria-label={`${title} — ${videoLabel} चलाएँ`}
+            aria-label={`${title} — वीडियो ${videoNumber} चलाएँ`}
           >
             {previewImage ? (
               <>
                 <img src={previewImage} alt="" aria-hidden="true" className="articleVideoBgBlur" />
                 <img
                   src={previewImage}
-                  alt={`${title} — ${videoLabel} थंबनेल`}
+                  alt={`${title} — वीडियो ${videoNumber} थंबनेल`}
                   className="articleVideoThumb"
                 />
               </>
@@ -245,36 +208,19 @@ export default function ArticleVideoPlayer({
               </div>
             )}
             <span className="articleVideoScrim" aria-hidden="true" />
-            <span className="articleVideoTopBadges" aria-hidden="true">
-              <span className="articleVideoBadge">▶ {videoLabel}</span>
-              {qualityLabel && <span className="articleVideoQuality">{qualityLabel}</span>}
-            </span>
             <span className="articleVideoPlayBtn" aria-hidden="true">
               <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor">
                 <path d="M8 5v14l11-7z" />
               </svg>
             </span>
-            <span className="articleVideoBottomBadges" aria-hidden="true">
-              <span className="articleVideoPrompt">देखने के लिए चलाएँ</span>
-              <span className="articleVideoDuration">{durationLabel || formatLabel}</span>
-            </span>
+            {durationLabel && (
+              <span className="articleVideoDurationOverlay" aria-hidden="true">
+                {durationLabel}
+              </span>
+            )}
           </button>
         )}
       </div>
-      <figcaption className="articleVideoInfo">
-        <div className="articleVideoTitleRow">
-          <strong>{videoLabel}</strong>
-          <span className="articleVideoStatus">
-            {playing ? "● चल रहा है" : "थंबनेल प्रीव्यू"}
-          </span>
-        </div>
-        <div className="articleVideoMeta">
-          <span>फ़ॉर्मेट: {formatLabel}</span>
-          <span>अवधि: {durationLabel || "लोड हो रही है…"}</span>
-          {qualityLabel && <span>क्वालिटी: {qualityLabel}</span>}
-          {sizeLabel && <span>साइज़: {sizeLabel}</span>}
-        </div>
-      </figcaption>
     </figure>
   );
 }

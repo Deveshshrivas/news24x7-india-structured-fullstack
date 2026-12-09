@@ -61,7 +61,8 @@ test("standard Next.js renders production Hindi HTML", async context => {
     assert.match(articleHtml,/class="siteFooter"/);
     assert.match(articleHtml,/महत्वपूर्ण लिंक/);
     assert.match(articleHtml,/articleVideoCard/);
-    assert.match(articleHtml,/22\.7 MB/);
+    assert.match(articleHtml,/articleVideoPreview/);
+    assert.match(articleHtml,/articleVideoPlayBtn/);
 
     articlePresent=false;
     const afterDelete=await fetch(`${base}/news/deleted-check-slug`);

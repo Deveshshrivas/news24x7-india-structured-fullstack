@@ -55,3 +55,12 @@ test('articleInline and articleBottom show uploaded midArticle and homeBottom ca
  assert.match(midHtml, /\/mid\.png/);
  assert.match(bottomHtml, /\/bottom\.png/);
 });
+test('articleLeftBottom and articleRightBottom use AdSense slot 2077139935 without a secondary sidebar banner', async () => {
+ global.fetch = async () => ({ok:true,json:async()=>({items:[{placement:'sidebar',imageUrl:'/primary-sidebar.png',name:'Primary'}]})});
+ const leftBottom = renderToStaticMarkup(await AdPlacement({placement:'articleLeftBottom'}));
+ const rightBottom = renderToStaticMarkup(await AdPlacement({placement:'articleRightBottom'}));
+ assert.match(leftBottom, /siteAd-articleLeftBottom/);
+ assert.match(leftBottom, /data-ad-slot="2077139935"/);
+ assert.match(rightBottom, /siteAd-articleRightBottom/);
+ assert.match(rightBottom, /data-ad-slot="2077139935"/);
+});

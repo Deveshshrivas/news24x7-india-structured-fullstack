@@ -66,6 +66,7 @@ export default async function AdPlacement({placement, header = false}: {placemen
  const client = 'ca-pub-1979035915333459';
  let slot = '5942153390';
  if (placement.includes('Inline') || placement.includes('home')) slot = '8651402161';
+ else if (placement.startsWith('articleLeft') || placement.startsWith('articleRight')) slot = '2077139935';
  else if (placement.includes('Right') || placement.includes('Left') || placement === 'sidebar') slot = '2924343470';
  return <AdUnit client={client} slot={slot} placement={header ? 'header' : placement}/>;
 }

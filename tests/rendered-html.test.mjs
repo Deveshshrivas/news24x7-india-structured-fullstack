@@ -26,8 +26,14 @@ test("standard Next.js renders production Hindi HTML", async context => {
       response.end(JSON.stringify({items:[
         {id:'test-id-1',slug:'deleted-check-slug',title:'Deleted Check Story Title',category:'देश-दुनिया',excerpt:'Current story',publishedAt:'2026-12-09T00:00:00.000Z'},
         {id:'trend-2',slug:'sample-trending-story',title:'Sample Trending Story Headline',category:'मध्य प्रदेश',excerpt:'Trending story excerpt',publishedAt:'2026-12-09T01:00:00.000Z',imageUrl:'/logo.webp'},
-        {id:'trend-3',slug:'sample-related-story',title:'Sample Related Story Headline',category:'देश-दुनिया',excerpt:'Related story excerpt',publishedAt:'2026-12-09T02:00:00.000Z'}
-      ],total:3}));
+        {id:'trend-3',slug:'sample-related-story',title:'Sample Related Story Headline',category:'देश-दुनिया',excerpt:'Related story excerpt',publishedAt:'2026-12-09T02:00:00.000Z'},
+        {id:'trend-4',slug:'sample-extra-story-4',title:'Sample Extra Story 4',category:'राजनीति',excerpt:'Extra 4',publishedAt:'2026-12-09T03:00:00.000Z'},
+        {id:'trend-5',slug:'sample-extra-story-5',title:'Sample Extra Story 5',category:'अपराध',excerpt:'Extra 5',publishedAt:'2026-12-09T04:00:00.000Z'},
+        {id:'trend-6',slug:'sample-extra-story-6',title:'Sample Extra Story 6',category:'कारोबार',excerpt:'Extra 6',publishedAt:'2026-12-09T05:00:00.000Z'},
+        {id:'trend-7',slug:'sample-extra-story-7',title:'Sample Extra Story 7',category:'शिक्षा',excerpt:'Extra 7',publishedAt:'2026-12-09T06:00:00.000Z'},
+        {id:'trend-8',slug:'sample-extra-story-8',title:'Sample Extra Story 8',category:'खेल',excerpt:'Extra 8',publishedAt:'2026-12-09T07:00:00.000Z'},
+        {id:'trend-9',slug:'sample-extra-story-9',title:'Sample Extra Story 9',category:'मनोरंजन',excerpt:'Extra 9',publishedAt:'2026-12-09T08:00:00.000Z'}
+      ],total:9}));
       return;
     }
     response.end(JSON.stringify(request.url==='/health'?{ok:true}:{items:[],total:0}));
@@ -82,6 +88,11 @@ test("standard Next.js renders production Hindi HTML", async context => {
     assert.match(articleHtml,/data-ad-slot="2077139935"/);
     assert.match(articleHtml,/siteAd-articleLeftMid/);
     assert.match(articleHtml,/siteAd-articleRightMid/);
+    assert.match(articleHtml,/siteAd-articleLeftBottom/);
+    assert.match(articleHtml,/siteAd-articleRightBottom/);
+    assert.match(articleHtml,/railBottomZone/);
+    assert.match(articleHtml,/railStickyDock/);
+    assert.match(articleHtml,/और भी पढ़ें/);
     assert.match(articleHtml,/आज की ट्रेंडिंग/);
     assert.match(articleHtml,/ताज़ा खबरें/);
     assert.match(articleHtml,/सबसे ज़्यादा पढ़ी गई/);

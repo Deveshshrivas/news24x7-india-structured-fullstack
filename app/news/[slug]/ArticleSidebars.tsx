@@ -33,16 +33,21 @@ function storyHref(slug: string) {
 export function ArticleLeftRail({
   trending,
   latest,
+  moreNews = [],
   topAd,
   betweenAd,
+  extraAd,
   bottomAd,
 }: {
   trending: SeoArticleSummary[];
   latest: SeoArticleSummary[];
+  moreNews?: SeoArticleSummary[];
   topAd?: ReactNode;
   betweenAd?: ReactNode;
+  extraAd?: ReactNode;
   bottomAd?: ReactNode;
 }) {
+  const hasBottomSection = Boolean(bottomAd || moreNews.length);
   return (
     <aside className="articleRail articleRailLeft" aria-label="आज की ट्रेंडिंग और ताज़ा खबरें">
       {topAd && <div className="railAdSlot">{topAd}</div>}
@@ -100,7 +105,34 @@ export function ArticleLeftRail({
         </section>
       )}
 
-      {bottomAd && <div className="railAdSlot">{bottomAd}</div>}
+      {extraAd && <div className="railAdSlot">{extraAd}</div>}
+
+      {hasBottomSection && (
+        <div className="railBottomZone">
+          <div className="railStickyDock">
+            {bottomAd && <div className="railAdSlot">{bottomAd}</div>}
+            {!!moreNews.length && (
+              <section className="railBox railMoreNews">
+                <div className="railHeader">
+                  <h2>और भी पढ़ें</h2>
+                  <Link href="/latest">सभी देखें →</Link>
+                </div>
+                <div className="railCompactList">
+                  {moreNews.map((item) => (
+                    <Link key={item.id} href={storyHref(item.slug)} className="railCompactItem">
+                      <div className="railCompactMeta">
+                        <span>{item.category}</span>
+                        {item.publishedAt && <time dateTime={item.publishedAt}>{formatShortDate(item.publishedAt)}</time>}
+                      </div>
+                      <h3>{item.title}</h3>
+                    </Link>
+                  ))}
+                </div>
+              </section>
+            )}
+          </div>
+        </div>
+      )}
     </aside>
   );
 }
@@ -109,11 +141,13 @@ export function ArticleRightRail({
   mostRead,
   topAd,
   betweenAd,
+  extraAd,
   bottomAd,
 }: {
   mostRead: SeoArticleSummary[];
   topAd?: ReactNode;
   betweenAd?: ReactNode;
+  extraAd?: ReactNode;
   bottomAd?: ReactNode;
 }) {
   return (
@@ -155,26 +189,31 @@ export function ArticleRightRail({
         </div>
       </section>
 
-      <section className="railBox railUtilityCard">
-        <span className="railUtilityEyebrow">NEWS24x7 INDIA • डिजिटल</span>
-        <h2>आज का डिजिटल ई-पेपर पढ़ें</h2>
-        <p>हर दिन की प्रमुख खबरें अखबार के रूप में एक ही स्थान पर पढ़ें और PDF सहेजें।</p>
-        <div className="railUtilityActions">
-          <Link href="/e-paper" className="railUtilityPrimary">
-            ई-पेपर खोलें ↗
-          </Link>
-          <a
-            href="https://www.youtube.com/c/news24x7india/videos"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="railUtilitySecondary"
-          >
-            ● LIVE TV
-          </a>
-        </div>
-      </section>
+      {extraAd && <div className="railAdSlot">{extraAd}</div>}
 
-      {bottomAd && <div className="railAdSlot">{bottomAd}</div>}
+      <div className="railBottomZone">
+        <div className="railStickyDock">
+          {bottomAd && <div className="railAdSlot">{bottomAd}</div>}
+          <section className="railBox railUtilityCard">
+            <span className="railUtilityEyebrow">NEWS24x7 INDIA • डिजिटल</span>
+            <h2>आज का डिजिटल ई-पेपर पढ़ें</h2>
+            <p>हर दिन की प्रमुख खबरें अखबार के रूप में एक ही स्थान पर पढ़ें और PDF सहेजें।</p>
+            <div className="railUtilityActions">
+              <Link href="/e-paper" className="railUtilityPrimary">
+                ई-पेपर खोलें ↗
+              </Link>
+              <a
+                href="https://www.youtube.com/c/news24x7india/videos"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="railUtilitySecondary"
+              >
+                ● LIVE TV
+              </a>
+            </div>
+          </section>
+        </div>
+      </div>
     </aside>
   );
 }

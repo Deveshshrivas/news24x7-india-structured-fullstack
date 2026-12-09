@@ -81,26 +81,32 @@ export default async function ArticlePage({
   const latest = (latestDistinct.length >= 4 ? latestDistinct : latestPool).slice(0, 5);
   const mostRead = excludeCurrent(rawMostRead).slice(0, 5);
   const related = excludeCurrent(rawRelated).slice(0, 6);
+  const usedIds = new Set([
+    ...trending.map((item) => item.id),
+    ...latest.map((item) => item.id),
+    ...related.map((item) => item.id),
+  ]);
+  const moreNewsCandidates = [
+    ...latestPool,
+    ...excludeCurrent(rawMostRead),
+    ...excludeCurrent(rawTrending),
+  ].filter((item, idx, arr) => {
+    if (usedIds.has(item.id)) return false;
+    return arr.findIndex((other) => other.id === item.id) === idx;
+  });
+  const moreNews = moreNewsCandidates.slice(0, 3);
   const categoryTags = [...new Set((a.categories?.length ? a.categories : [a.category]).filter(Boolean))];
   const spoken = [a.category, a.title, a.excerpt, ...paragraphs].join("। ");
 
   const inlineAfterIndex = paragraphs.length >= 4 ? 1 : 0;
   const leftTopAd = <AdPlacement placement="articleLeftTop" />;
   const leftBetweenAd = <AdUnit client="ca-pub-1979035915333459" slot="2077139935" placement="articleLeftMid" />;
-  const leftBottomAd = (
-    <>
-      <AdPlacement placement="articleLeftBottom" />
-      {wordCount >= 800 && <AdPlacement placement="articleLeftExtra" />}
-    </>
-  );
+  const leftExtraAd = wordCount >= 800 ? <AdPlacement placement="articleLeftExtra" /> : null;
+  const leftBottomAd = <AdPlacement placement="articleLeftBottom" />;
   const rightTopAd = <AdPlacement placement="articleRightTop" />;
   const rightBetweenAd = <AdUnit client="ca-pub-1979035915333459" slot="2077139935" placement="articleRightMid" />;
-  const rightBottomAd = (
-    <>
-      <AdPlacement placement="articleRightBottom" />
-      {wordCount >= 800 && <AdPlacement placement="articleRightExtra" />}
-    </>
-  );
+  const rightExtraAd = wordCount >= 800 ? <AdPlacement placement="articleRightExtra" /> : null;
+  const rightBottomAd = <AdPlacement placement="articleRightBottom" />;
 
   return (
     <main className="articlePage">
@@ -111,8 +117,10 @@ export default async function ArticlePage({
         <ArticleLeftRail
           trending={trending}
           latest={latest}
+          moreNews={moreNews}
           topAd={leftTopAd}
           betweenAd={leftBetweenAd}
+          extraAd={leftExtraAd}
           bottomAd={leftBottomAd}
         />
         <article className="articleMainColumn">
@@ -208,6 +216,7 @@ export default async function ArticlePage({
           mostRead={mostRead}
           topAd={rightTopAd}
           betweenAd={rightBetweenAd}
+          extraAd={rightExtraAd}
           bottomAd={rightBottomAd}
         />
       </div>

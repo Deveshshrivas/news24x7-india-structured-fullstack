@@ -9,5 +9,5 @@
 [data-theme="dark"][data-site-managed="true"] .newsHome :is(.navinner>a.live,.navinner>a:hover,.homeicon){color:var(--site-accent)!important}
 [data-theme="dark"][data-site-managed="true"] .newsHome :is(.rank:hover h4,.storylist h3 a:hover,.headerSearchResults small){color:var(--site-accent)}
 [data-theme="dark"][data-site-managed="true"] .newsHome :is(.categoryPanelHeadlines>a:hover,.headerSearchResults>a:hover,.categoryPanelSubstories>a>div){background:var(--site-control);color:var(--site-text)}
-[data-theme="dark"][data-site-managed="true"] .newsHome>footer{background:var(--site-bg);color:var(--site-muted)}
+[data-theme="dark"][data-site-managed="true"] .newsHome>footer,[data-theme="dark"][data-site-managed="true"] .siteFooter{background:var(--site-bg);color:var(--site-muted)}
 [data-theme="dark"][data-site-managed="true"] :is(.newsArchiveCard p,.newsArchiveCard small,.allNewsTitle p,.breadcrumbs,.dek){color:var(--site-muted)}

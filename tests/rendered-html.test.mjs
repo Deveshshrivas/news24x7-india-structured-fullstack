@@ -15,7 +15,7 @@ test("standard Next.js renders production Hindi HTML", async context => {
     if(request.url==='/auth/me'){response.statusCode=401;response.end('{"detail":"Not authenticated"}');return}
     if(request.url?.startsWith('/articles/deleted-check-slug')){
       if(!articlePresent){response.statusCode=404;response.end('{"detail":"News not found"}');return}
-      response.end(JSON.stringify({id:'test-id-1',slug:'deleted-check-slug',title:'Deleted Check Story Title',category:'देश-दुनिया',excerpt:'Excerpt text for deleted check story',body:'Body paragraph for deleted check story that is long enough.',author:'Test Author',publishedAt:'2026-12-09T00:00:00.000Z',seoKeywords:'देश-दुनिया'}));
+      response.end(JSON.stringify({id:'test-id-1',slug:'deleted-check-slug',title:'Deleted Check Story Title',category:'देश-दुनिया',excerpt:'Excerpt text for deleted check story',body:'Body paragraph for deleted check story that is long enough.',author:'Test Author',publishedAt:'2026-12-09T00:00:00.000Z',seoKeywords:'देश-दुनिया',imageUrl:'/logo.webp',media:[{id:'vid-1',type:'video',name:'clip.mp4',size:23757657,url:'/api/backend/articles/test-id-1/media/vid-1'}]}));
       return;
     }
     response.end(JSON.stringify(request.url==='/health'?{ok:true}:{items:[],total:0}));
@@ -56,7 +56,12 @@ test("standard Next.js renders production Hindi HTML", async context => {
 
     const beforeDelete=await fetch(`${base}/news/deleted-check-slug`);
     assert.equal(beforeDelete.status,200);
-    assert.match(await beforeDelete.text(),/Deleted Check Story Title/);
+    const articleHtml=await beforeDelete.text();
+    assert.match(articleHtml,/Deleted Check Story Title/);
+    assert.match(articleHtml,/class="siteFooter"/);
+    assert.match(articleHtml,/महत्वपूर्ण लिंक/);
+    assert.match(articleHtml,/articleVideoCard/);
+    assert.match(articleHtml,/22\.7 MB/);
 
     articlePresent=false;
     const afterDelete=await fetch(`${base}/news/deleted-check-slug`);

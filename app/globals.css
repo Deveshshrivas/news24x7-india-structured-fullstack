@@ -37,3 +37,9 @@ html, body { overflow-x: clip; width: 100%; }
 .shareBtn.facebook { background: #1877F2; }
 .shareBtn.twitter { background: #000000; }
 .shareBtn.nativeShare { background: var(--red); }
+.siteFooter { background:#0a1019; color:#c1c9d5; padding-top:36px; }
+.siteFooter .shell { width:min(1240px,calc(100% - 64px)); }
+.siteFooter .brand { width:225px; flex-shrink:0; margin-bottom:14px; }
+.siteFooter .footergrid { gap:35px; padding-bottom:30px; }
+@media(max-width:760px){ .siteFooter .shell { width:calc(100% - 32px); } .siteFooter .footergrid { grid-template-columns:1fr 1fr; } }
+@media(max-width:500px){ .siteFooter .footergrid { grid-template-columns:1fr; } }

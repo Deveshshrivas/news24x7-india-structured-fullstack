@@ -1,3 +1,5 @@
+import { cache } from "react";
+
 export const DEFAULT_SETTINGS = {
   siteName: "NEWS24x7 INDIA",
   tagline: "सच दिखाने की हिम्मत",
@@ -35,7 +37,9 @@ export const DEFAULT_SETTINGS = {
   aboutUs: "NEWS24x7 INDIA एक स्वतंत्र हिंदी समाचार मंच है।"
 };
 
-export async function getSiteSettings() {
+export type SiteSettings = typeof DEFAULT_SETTINGS;
+
+export const getSiteSettings = cache(async (): Promise<SiteSettings> => {
   try {
     const backend = (process.env.BACKEND_URL || "http://localhost:8000").replace(/\/$/, "");
     const res = await fetch(`${backend}/settings`, { next: { revalidate: 60 } }); // Cache for 60 seconds
@@ -46,4 +50,4 @@ export async function getSiteSettings() {
     console.error("Failed to fetch settings, using defaults", error);
   }
   return DEFAULT_SETTINGS;
-}
+});

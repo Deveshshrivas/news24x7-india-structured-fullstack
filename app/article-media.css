@@ -1,1 +1,269 @@
-.articleMediaGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:20px 0}.articleMediaGrid>div,.articleMediaGrid>figure{min-width:0;margin:0;padding:12px;border:1px solid var(--line,#94a3b8);border-radius:10px}.articleMediaGrid img,.articleMediaGrid video{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;background:#10151c;border-radius:6px}.articleMediaGrid small{display:block;overflow-wrap:anywhere;margin:8px 0}.articleMediaGrid button{padding:8px 12px;margin:4px;border:1px solid #94a3b8;border-radius:6px;background:transparent;color:inherit;cursor:pointer}.articleMediaGrid button:disabled{opacity:.5;cursor:default}.articleMediaGrid button:focus-visible{outline:2px solid var(--red);outline-offset:2px}@media(max-width:600px){.articleMediaGrid{grid-template-columns:1fr}}
+.articleMediaSection {
+  margin: 28px 0;
+}
+
+.articleMediaHeading {
+  font-size: 19px;
+  font-weight: 700;
+  margin: 0 0 12px;
+  color: inherit;
+}
+
+.articleMediaGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 18px;
+  margin: 16px 0 24px;
+}
+
+.articleMediaGrid > div,
+.articleMediaGrid > figure {
+  min-width: 0;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--article-line, var(--line, #d5dbe3));
+  border-radius: 12px;
+  background: #fafafa;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+[data-theme="dark"] .articleMediaGrid > div,
+[data-theme="dark"] .articleMediaGrid > figure {
+  background: #171c23;
+  border-color: var(--article-line, #353c46);
+}
+
+.articleMediaGrid img.articleGalleryPhoto,
+.articleMediaGrid > figure > a > img,
+.articleMediaGrid video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+  background: #0c1118;
+  border-radius: 8px;
+}
+
+.articleVideoViewport {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #0c1118;
+}
+
+.articleVideoViewport video {
+  width: 100%;
+  height: 100%;
+  border-radius: 8px;
+}
+
+.articleVideoPreview {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: #0c1118;
+  color: #fff;
+  cursor: pointer;
+  overflow: hidden;
+  text-align: left;
+}
+
+.articleVideoBgBlur {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(18px) brightness(0.45);
+  transform: scale(1.14);
+  pointer-events: none;
+}
+
+.articleVideoThumb {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  transition: transform 0.28s ease;
+}
+
+.articleVideoPreview:hover .articleVideoThumb {
+  transform: scale(1.02);
+}
+
+.articleVideoEmptyPoster {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at center, #1d2b3f, #0a1019 75%);
+  color: rgba(255, 255, 255, 0.26);
+  font: 800 18px/1 Arial, sans-serif;
+  letter-spacing: 3px;
+}
+
+.articleVideoScrim {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.52) 0%,
+    rgba(0, 0, 0, 0.12) 45%,
+    rgba(0, 0, 0, 0.78) 100%
+  );
+  pointer-events: none;
+}
+
+.articleVideoTopBadges {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  right: 10px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.articleVideoBadge {
+  background: #c8102e;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 9px;
+  border-radius: 4px;
+  letter-spacing: 0.2px;
+}
+
+.articleVideoQuality {
+  background: rgba(15, 23, 42, 0.85);
+  color: #f8fafc;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 4px;
+}
+
+.articleVideoPlayBtn {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 3;
+  transform: translate(-50%, -50%);
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: rgba(200, 16, 46, 0.92);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  transition: transform 0.2s ease, background-color 0.2s ease;
+  pointer-events: none;
+}
+
+.articleVideoPreview:hover .articleVideoPlayBtn {
+  transform: translate(-50%, -50%) scale(1.08);
+  background: #e21d2e;
+}
+
+.articleVideoBottomBadges {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 10px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.articleVideoPrompt {
+  font-size: 12px;
+  font-weight: 600;
+  color: #f1f5f9;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+}
+
+.articleVideoDuration {
+  background: rgba(0, 0, 0, 0.82);
+  color: #fff;
+  font: 700 12px/1 Arial, sans-serif;
+  padding: 5px 8px;
+  border-radius: 4px;
+}
+
+.articleVideoInfo {
+  padding: 10px 2px 2px;
+  display: grid;
+  gap: 6px;
+}
+
+.articleVideoTitleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.articleVideoStatus {
+  font-size: 11px;
+  color: var(--article-muted, #64748b);
+  white-space: nowrap;
+}
+
+.articleVideoMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  font-size: 12px;
+  color: var(--article-muted, #64748b);
+}
+
+.articleMediaGrid small {
+  display: block;
+  overflow-wrap: anywhere;
+  margin: 8px 0;
+}
+
+.articleMediaGrid button:not(.articleVideoPreview) {
+  padding: 8px 12px;
+  margin: 4px;
+  border: 1px solid #94a3b8;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.articleMediaGrid button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.articleMediaGrid button:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 2px;
+}
+
+@media (max-width: 640px) {
+  .articleMediaGrid {
+    grid-template-columns: 1fr;
+  }
+}

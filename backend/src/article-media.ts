@@ -13,7 +13,7 @@ import {assertArticleAccess} from './article-access.js';
 import {repairFilename} from './filenames.js';
 import {boundedArticleStorage} from './bounded-upload.js';
 
-type Media = {id: string; file_id: ObjectId; type: "image" | "video"; content_type: string; name: string};
+type Media = {id: string; file_id: ObjectId; type: "image" | "video"; content_type: string; name: string; size?: number};
 const images = new Set(["image/jpeg", "image/png", "image/webp"]);
 const videos = new Set(["video/mp4", "video/webm"]);
 export const uploadArticleMedia = multer({
@@ -59,7 +59,7 @@ export async function prepareGallery(request: AuthedRequest, existing?: Document
     for (const file of incoming) {
       const stream = articleImages.openUploadStream(file.originalname, {contentType: file.mimetype});
       try { await pipeline(Readable.from(file.buffer), stream); } catch(error) { await articleImages.delete(stream.id).catch(() => undefined); throw error; }
-      added.push({id: String(stream.id), file_id: stream.id, type: file.fieldname === "videos" ? "video" : "image", content_type: file.mimetype, name: file.originalname});
+      added.push({id: String(stream.id), file_id: stream.id, type: file.fieldname === "videos" ? "video" : "image", content_type: file.mimetype, name: file.originalname, size: file.size});
     }
   } catch(error) { await remove(added); throw error; }
   return {media: [...retained, ...added], rollback: () => remove(added), cleanup: () => remove(old.filter(item => !keep.includes(item.id)))};
@@ -77,7 +77,13 @@ export const streamArticleMedia = asyncRoute(async(request: AuthedRequest, respo
   }
   const file = await articleImages.find({_id: media.file_id}).next();
   if (!file) throw new AppError(404, "Media not found");
-  response.set({"Content-Type": media.content_type, "X-Content-Type-Options": "nosniff", "Accept-Ranges": "bytes", "Cache-Control": "private, no-cache"});
+  response.set({
+    "Content-Type": media.content_type,
+    "X-Content-Type-Options": "nosniff",
+    "Accept-Ranges": "bytes",
+    "Cache-Control": row.status === "published" ? "public, max-age=3600" : "private, no-store",
+    ...(row.status === "published" ? { ETag: `"${media.id}"` } : {}),
+  });
   let start = 0, end = file.length - 1;
   if (request.headers.range) {
     const match = /^bytes=(\d*)-(\d*)$/.exec(request.headers.range);

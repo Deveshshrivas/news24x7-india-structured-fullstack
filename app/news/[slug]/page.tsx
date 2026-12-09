@@ -4,6 +4,7 @@ import "../../article-media.css";
 import "../../article-youtube.css";
 import "../../article-reporter.css";
 import "../../article-reader-theme.css";
+import SiteFooter from "../../SiteFooter";
 import SiteHeader from "../../SiteHeader";
 import {youtubeVideoId} from "../../../backend/src/youtube";
 import {getReporter} from "../../reporters/data";
@@ -13,6 +14,7 @@ import ArticleReader from "./ArticleReader";
 import ReadingTracker from "./ReadingTracker";
 import AdPlacement, {adConfigured} from "../../ads/AdPlacement";
 import ShareButtons from "./ShareButtons";
+import ArticleVideoPlayer from "./ArticleVideoPlayer";
 type Article = {
   id?: string;
   slug?: string;
@@ -20,7 +22,7 @@ type Article = {
   category: string;
   imageUrl?: string;
   youtubeUrl?: string | null;
-  media?: {id: string; type: "image" | "video"; name: string; url: string}[];
+  media?: {id: string; type: "image" | "video"; name: string; size?: number; url: string}[];
   excerpt: string;
   body: string;
   author: string;
@@ -96,11 +98,38 @@ export default async function ArticlePage({
             referrerPolicy="strict-origin-when-cross-origin" allowFullScreen />
           <a href={`https://www.youtube.com/watch?v=${youtubeId}`} target="_blank" rel="noopener noreferrer">YouTube पर देखें ↗</a>
         </section>}
-        {!!a.media?.length && <section aria-label="Photos and videos" className="articleMediaGrid">
-          {a.media.map((media, index) => <figure key={media.id}>
-            {media.type === "video" ? <video controls playsInline preload="none" src={media.url} aria-label={`${a.title} — video ${index + 1}`}/> : <a href={media.url} target="_blank" rel="noreferrer"><img src={media.url} alt={`${a.title} — photo ${index + 1}`} loading="lazy" decoding="async"/></a>}
-          </figure>)}
-        </section>}
+        {!!a.media?.length && (() => {
+          const videos = a.media.filter((item) => item.type === "video");
+          const photos = a.media.filter((item) => item.type === "image");
+          const mediaHeading = videos.length && photos.length ? "समाचार के वीडियो और फ़ोटो" : videos.length ? "समाचार के वीडियो" : "समाचार गैलरी";
+          return (
+            <section aria-label="Photos and videos" className="articleMediaSection">
+              <h2 className="articleMediaHeading">{mediaHeading}</h2>
+              <div className="articleMediaGrid">
+                {a.media.map((media, index) =>
+                  media.type === "video" ? (
+                    <ArticleVideoPlayer
+                      key={media.id}
+                      src={media.url}
+                      title={a.title}
+                      videoNumber={videos.findIndex((item) => item.id === media.id) + 1}
+                      totalVideos={videos.length}
+                      name={media.name}
+                      size={media.size}
+                      fallbackPoster={a.imageUrl}
+                    />
+                  ) : (
+                    <figure key={media.id} className="articleMediaCard">
+                      <a href={media.url} target="_blank" rel="noreferrer">
+                        <img className="articleGalleryPhoto" src={media.url} alt={`${a.title} — photo ${index + 1}`} loading="lazy" decoding="async" />
+                      </a>
+                    </figure>
+                  )
+                )}
+              </div>
+            </section>
+          );
+        })()}
         <ShareButtons title={a.title} />
         <AdPlacement placement="articleBottom"/>
         <footer className="articleReporter" aria-label="Post reporter">
@@ -120,9 +149,7 @@ export default async function ArticlePage({
       </article>
       {rightAds && <aside className="articleAdRail articleAdRailRight" aria-label="Advertisements"><AdPlacement placement="articleRightTop"/>{extendedAds && <AdPlacement placement="articleRightBottom"/>}{wordCount>=1000 && <AdPlacement placement="articleRightExtra"/>}</aside>}
       </div>
-      <footer className="articleFooter">
-        © 2026 NEWS24x7 INDIA • निष्पक्ष और विश्वसनीय पत्रकारिता
-      </footer>
+      <SiteFooter />
     </main>
   );
 }

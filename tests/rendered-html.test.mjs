@@ -90,6 +90,9 @@ test("standard Next.js renders production Hindi HTML", async context => {
     assert.match(articleHtml,/data-ad-slot="3539229565"/);
     assert.match(articleHtml,/data-ad-format="fluid"/);
     assert.match(articleHtml,/data-ad-layout-key="-ht-e\+18-4h\+8r"/);
+    assert.match(articleHtml,/siteAd-articleNextText/);
+    assert.match(articleHtml,/data-ad-slot="1937986247"/);
+    assert.match(articleHtml,/data-ad-layout-key="-gw-3\+1f-3d\+2z"/);
     assert.doesNotMatch(articleHtml,/siteAd-articleLeftTop/);
     assert.match(articleHtml,/<aside class="articleRail articleRailLeft"[^>]*><section class="railBox railTrending"/);
     assert.match(articleHtml,/siteAd-articleLeftMid/);

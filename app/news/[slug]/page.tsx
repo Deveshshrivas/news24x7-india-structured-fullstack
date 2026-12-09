@@ -98,8 +98,9 @@ export default async function ArticlePage({
   const categoryTags = [...new Set((a.categories?.length ? a.categories : [a.category]).filter(Boolean))];
   const spoken = [a.category, a.title, a.excerpt, ...paragraphs].join("। ");
 
-  const inTextAfterIndex = paragraphs.length >= 4 ? 1 : 0;
-  const inlineAfterIndex = paragraphs.length >= 4 ? Math.max(2, paragraphs.length - 2) : -1;
+  const inTextAfterIndex = paragraphs.length >= 5 ? 1 : paragraphs.length >= 2 ? 0 : -1;
+  const nextTextAfterIndex = paragraphs.length >= 5 ? 3 : paragraphs.length === 4 ? 2 : paragraphs.length === 3 ? 1 : -1;
+  const inlineAfterIndex = paragraphs.length >= 6 ? Math.max(4, paragraphs.length - 2) : paragraphs.length === 5 ? 2 : paragraphs.length === 4 ? 1 : -1;
   const inTextAd = (
     <AdUnit
       client="ca-pub-1979035915333459"
@@ -107,6 +108,15 @@ export default async function ArticlePage({
       placement="articleInText"
       format="fluid"
       layoutKey="-ht-e+18-4h+8r"
+    />
+  );
+  const nextTextAd = (
+    <AdUnit
+      client="ca-pub-1979035915333459"
+      slot="1937986247"
+      placement="articleNextText"
+      format="fluid"
+      layoutKey="-gw-3+1f-3d+2z"
     />
   );
   const leftBetweenAd = <AdUnit client="ca-pub-1979035915333459" slot="2077139935" placement="articleLeftMid" />;
@@ -165,6 +175,7 @@ export default async function ArticlePage({
               <div key={i}>
                 <p>{p}</p>
                 {i === inTextAfterIndex && paragraphs.length >= 2 && inTextAd}
+                {i === nextTextAfterIndex && nextTextAd}
                 {i === inlineAfterIndex && <AdPlacement placement="articleInline" />}
               </div>
             ))}

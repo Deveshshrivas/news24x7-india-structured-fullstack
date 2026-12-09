@@ -8,18 +8,23 @@ import SiteFooter from "../../SiteFooter";
 import SiteHeader from "../../SiteHeader";
 import {youtubeVideoId} from "../../../backend/src/youtube";
 import {getReporter} from "../../reporters/data";
+import {getPublishedArticles} from "../../seo-data";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import ArticleReader from "./ArticleReader";
+import ArticleTools from "./ArticleTools";
+import ReadingProgressBar from "./ReadingProgressBar";
 import ReadingTracker from "./ReadingTracker";
-import AdPlacement, {adConfigured} from "../../ads/AdPlacement";
+import AdPlacement from "../../ads/AdPlacement";
 import ShareButtons from "./ShareButtons";
 import ArticleVideoPlayer from "./ArticleVideoPlayer";
+import { ArticleLeftRail, ArticleRightRail, RelatedArticlesSection } from "./ArticleSidebars";
 type Article = {
   id?: string;
   slug?: string;
   title: string;
   category: string;
+  categories?: string[];
   imageUrl?: string;
   youtubeUrl?: string | null;
   media?: {id: string; type: "image" | "video"; name: string; size?: number; url: string}[];
@@ -28,6 +33,8 @@ type Article = {
   author: string;
   authorId?: string;
   publishedAt?: string;
+  updatedAt?: string;
+  views?: number;
 };
 export const dynamic = "force-dynamic";
 
@@ -54,97 +61,157 @@ export default async function ArticlePage({
   const readingMinutes = Math.max(1, Math.ceil(a.body.trim().split(/\s+/).length / 180));
   const wordCount = a.body.trim().split(/\s+/).length;
   const extendedAds = wordCount >= 600;
-  const leftAds = true; // Forced for all articles
-  const rightAds = true; // Forced for all articles
   const publishedDate = a.publishedAt ? new Date(a.publishedAt) : null;
   const youtubeId = youtubeVideoId(a.youtubeUrl);
-  const reporter = a.authorId ? await getReporter(a.authorId).catch(() => null) : null;
+  const currentSlug = a.slug || slug;
+  const excludeCurrent = <T extends { id?: string; slug?: string }>(items: T[]) =>
+    items.filter((item) => item.slug !== currentSlug && (!a.id || item.id !== a.id));
+
+  const [reporter, rawTrending, rawMostRead, rawLatest, rawRelated] = await Promise.all([
+    a.authorId ? getReporter(a.authorId).catch(() => null) : Promise.resolve(null),
+    getPublishedArticles({ limit: 8, sort: "engagement" }),
+    getPublishedArticles({ limit: 8, sort: "views" }),
+    getPublishedArticles({ limit: 12, sort: "latest" }),
+    getPublishedArticles({ category: a.category, limit: 8 }),
+  ]);
+
+  const trending = excludeCurrent(rawTrending).slice(0, 5);
+  const trendingIds = new Set(trending.map((item) => item.id));
+  const latestPool = excludeCurrent(rawLatest);
+  const latestDistinct = latestPool.filter((item) => !trendingIds.has(item.id));
+  const latest = (latestDistinct.length >= 4 ? latestDistinct : latestPool).slice(0, 5);
+  const mostRead = excludeCurrent(rawMostRead).slice(0, 5);
+  const related = excludeCurrent(rawRelated).slice(0, 6);
+  const categoryTags = [...new Set((a.categories?.length ? a.categories : [a.category]).filter(Boolean))];
   const spoken = [a.category, a.title, a.excerpt, ...paragraphs].join("। ");
+
+  const leftTopAd = <AdPlacement placement="articleLeftTop" />;
+  const leftBottomAd = (extendedAds || wordCount >= 1000) ? (
+    <>
+      {extendedAds && <AdPlacement placement="articleLeftBottom" />}
+      {wordCount >= 1000 && <AdPlacement placement="articleLeftExtra" />}
+    </>
+  ) : undefined;
+  const rightTopAd = <AdPlacement placement="articleRightTop" />;
+  const rightBottomAd = (extendedAds || wordCount >= 1000) ? (
+    <>
+      {extendedAds && <AdPlacement placement="articleRightBottom" />}
+      {wordCount >= 1000 && <AdPlacement placement="articleRightExtra" />}
+    </>
+  ) : undefined;
+
   return (
     <main className="articlePage">
+      <ReadingProgressBar />
       {a.id && <ReadingTracker articleId={a.id}/>}
       <SiteHeader />
-      <div className={`articleAdLayout${leftAds?' hasLeftAds':''}${rightAds?' hasRightAds':''}`}>
-      {leftAds && <aside className="articleAdRail articleAdRailLeft" aria-label="Advertisements"><AdPlacement placement="articleLeftTop"/>{extendedAds && <AdPlacement placement="articleLeftBottom"/>}{wordCount>=1000 && <AdPlacement placement="articleLeftExtra"/>}</aside>}
-      <article>
-        <nav className="breadcrumbs" aria-label="Breadcrumb">
-          <Link href="/">होम</Link> /{" "}
-          <Link href={`/latest?category=${encodeURIComponent(a.category)}`}>
-            {a.category}
-          </Link>
-        </nav>
-        <span className="category">{a.category}</span>
-        <h1>{a.title}</h1>
-        <p className="dek">{a.excerpt}</p>
-        <div className="byline">
-          <b>{a.author}</b>
-          {publishedDate && !Number.isNaN(publishedDate.getTime()) && <time dateTime={publishedDate.toISOString()}>{publishedDate.toLocaleString("hi-IN", {timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short"})} IST</time>}
-          <span>लगभग {readingMinutes} मिनट में पढ़ें</span>
-        </div>
-        <ArticleReader text={spoken} />
-        {a.imageUrl && (
-          <a className="articleImageLink" href={a.imageUrl} target="_blank" rel="noopener noreferrer" aria-label="मुख्य फोटो पूरे आकार में खोलें"><img className="articleHero" src={a.imageUrl} alt={a.title} fetchPriority="high"/><span>फोटो बड़े आकार में देखें ↗</span></a>
-        )}
-        <div className="articleBody">
-          {paragraphs.map((p, i) => (
-            <div key={i}><p>{p}</p>{i===3 && paragraphs.length>=8 && <AdPlacement placement="articleInline"/>}</div>
-          ))}
-        </div>
-        {youtubeId && <section className="articleYoutube" aria-label="समाचार का YouTube वीडियो">
-          <h2>वीडियो देखें</h2>
-          <iframe src={`https://www.youtube-nocookie.com/embed/${youtubeId}`}
-            title={`${a.title} — YouTube वीडियो`} loading="lazy"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-            referrerPolicy="strict-origin-when-cross-origin" allowFullScreen />
-          <a href={`https://www.youtube.com/watch?v=${youtubeId}`} target="_blank" rel="noopener noreferrer">YouTube पर देखें ↗</a>
-        </section>}
-        {!!a.media?.length && (() => {
-          const videos = a.media.filter((item) => item.type === "video");
-          const photos = a.media.filter((item) => item.type === "image");
-          const mediaHeading = videos.length && photos.length ? "समाचार के वीडियो और फ़ोटो" : videos.length ? "समाचार के वीडियो" : "समाचार गैलरी";
-          return (
-            <section aria-label="Photos and videos" className="articleMediaSection">
-              <h2 className="articleMediaHeading">{mediaHeading}</h2>
-              <div className="articleMediaGrid">
-                {a.media.map((media, index) =>
-                  media.type === "video" ? (
-                    <ArticleVideoPlayer
-                      key={media.id}
-                      src={media.url}
-                      title={a.title}
-                      videoNumber={videos.findIndex((item) => item.id === media.id) + 1}
-                      fallbackPoster={a.imageUrl}
-                    />
-                  ) : (
-                    <figure key={media.id} className="articleMediaCard">
-                      <a href={media.url} target="_blank" rel="noreferrer">
-                        <img className="articleGalleryPhoto" src={media.url} alt={`${a.title} — photo ${index + 1}`} loading="lazy" decoding="async" />
-                      </a>
-                    </figure>
-                  )
-                )}
-              </div>
-            </section>
-          );
-        })()}
-        <ShareButtons title={a.title} />
-        <AdPlacement placement="articleBottom"/>
-        <footer className="articleReporter" aria-label="Post reporter">
-          {reporter?.profile.photoUrl ? <img className="reporterAvatar" src={reporter.profile.photoUrl} alt={reporter.profile.name} width={80} height={80} loading="lazy"/> : <span className="articleReporterIcon" aria-hidden="true">✎</span>}
-          <div>
-            <span className="articleReporterLabel">इस खबर के लेखक</span>
-            <strong>{reporter?.profile.name?.trim() || a.author?.trim() || "NEWS24x7 न्यूज़ डेस्क"}</strong>
-            <span className="articleReporterPublication">NEWS24x7 INDIA</span>
-            {reporter?.profile.designation && <span className="articleReporterPublication">{reporter.profile.designation}</span>}
-          </div>
-          <nav className="articleReporterActions" aria-label="Reporter links">
-            {reporter && <Link className="reporterProfileLink reporterProfilePrimary" href={`/reporters/${reporter.profile.id}`}>प्रोफ़ाइल और खबरें →</Link>}
-            <Link className="reporterProfileLink" href="/reporters">सभी रिपोर्टर →</Link>
+      <div className="articleAdLayout hasLeftAds hasRightAds">
+        <ArticleLeftRail
+          trending={trending}
+          latest={latest}
+          topAd={leftTopAd}
+          bottomAd={leftBottomAd}
+        />
+        <article className="articleMainColumn">
+          <nav className="breadcrumbs" aria-label="Breadcrumb">
+            <Link href="/">होम</Link> /{" "}
+            <Link href={`/latest?category=${encodeURIComponent(a.category)}`}>
+              {a.category}
+            </Link>
           </nav>
-        </footer>
-        <AdPlacement placement="articleFooter"/>
-      </article>
-      {rightAds && <aside className="articleAdRail articleAdRailRight" aria-label="Advertisements"><AdPlacement placement="articleRightTop"/>{extendedAds && <AdPlacement placement="articleRightBottom"/>}{wordCount>=1000 && <AdPlacement placement="articleRightExtra"/>}</aside>}
+          <div className="articleCategoryPills">
+            {categoryTags.map((cat) => (
+              <Link
+                key={cat}
+                href={`/latest?category=${encodeURIComponent(cat)}`}
+                className="category"
+              >
+                {cat}
+              </Link>
+            ))}
+          </div>
+          <h1>{a.title}</h1>
+          <p className="dek">{a.excerpt}</p>
+          <div className="byline">
+            <b>{a.author}</b>
+            {publishedDate && !Number.isNaN(publishedDate.getTime()) && <time dateTime={publishedDate.toISOString()}>{publishedDate.toLocaleString("hi-IN", {timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short"})} IST</time>}
+            <span>लगभग {readingMinutes} मिनट में पढ़ें</span>
+            {typeof a.views === "number" && a.views > 0 && (
+              <span>{a.views.toLocaleString("hi-IN")} बार पढ़ा गया</span>
+            )}
+          </div>
+          <div className="articleReadingToolbar">
+            <ArticleTools />
+          </div>
+          <ArticleReader text={spoken} />
+          {a.imageUrl && (
+            <a className="articleImageLink" href={a.imageUrl} target="_blank" rel="noopener noreferrer" aria-label="मुख्य फोटो पूरे आकार में खोलें"><img className="articleHero" src={a.imageUrl} alt={a.title} fetchPriority="high"/><span>फोटो बड़े आकार में देखें ↗</span></a>
+          )}
+          <div className="articleBody">
+            {paragraphs.map((p, i) => (
+              <div key={i}><p>{p}</p>{i===3 && paragraphs.length>=8 && <AdPlacement placement="articleInline"/>}</div>
+            ))}
+          </div>
+          {youtubeId && <section className="articleYoutube" aria-label="समाचार का YouTube वीडियो">
+            <h2>वीडियो देखें</h2>
+            <iframe src={`https://www.youtube-nocookie.com/embed/${youtubeId}`}
+              title={`${a.title} — YouTube वीडियो`} loading="lazy"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              referrerPolicy="strict-origin-when-cross-origin" allowFullScreen />
+            <a href={`https://www.youtube.com/watch?v=${youtubeId}`} target="_blank" rel="noopener noreferrer">YouTube पर देखें ↗</a>
+          </section>}
+          {!!a.media?.length && (() => {
+            const videos = a.media.filter((item) => item.type === "video");
+            const photos = a.media.filter((item) => item.type === "image");
+            const mediaHeading = videos.length && photos.length ? "समाचार के वीडियो और फ़ोटो" : videos.length ? "समाचार के वीडियो" : "समाचार गैलरी";
+            return (
+              <section aria-label="Photos and videos" className="articleMediaSection">
+                <h2 className="articleMediaHeading">{mediaHeading}</h2>
+                <div className="articleMediaGrid">
+                  {a.media.map((media, index) =>
+                    media.type === "video" ? (
+                      <ArticleVideoPlayer
+                        key={media.id}
+                        src={media.url}
+                        title={a.title}
+                        videoNumber={videos.findIndex((item) => item.id === media.id) + 1}
+                        fallbackPoster={a.imageUrl}
+                      />
+                    ) : (
+                      <figure key={media.id} className="articleMediaCard">
+                        <a href={media.url} target="_blank" rel="noreferrer">
+                          <img className="articleGalleryPhoto" src={media.url} alt={`${a.title} — photo ${index + 1}`} loading="lazy" decoding="async" />
+                        </a>
+                      </figure>
+                    )
+                  )}
+                </div>
+              </section>
+            );
+          })()}
+          <ShareButtons title={a.title} />
+          <AdPlacement placement="articleBottom"/>
+          <footer className="articleReporter" aria-label="Post reporter">
+            {reporter?.profile.photoUrl ? <img className="reporterAvatar" src={reporter.profile.photoUrl} alt={reporter.profile.name} width={80} height={80} loading="lazy"/> : <span className="articleReporterIcon" aria-hidden="true">✎</span>}
+            <div>
+              <span className="articleReporterLabel">इस खबर के लेखक</span>
+              <strong>{reporter?.profile.name?.trim() || a.author?.trim() || "NEWS24x7 न्यूज़ डेस्क"}</strong>
+              <span className="articleReporterPublication">NEWS24x7 INDIA</span>
+              {reporter?.profile.designation && <span className="articleReporterPublication">{reporter.profile.designation}</span>}
+            </div>
+            <nav className="articleReporterActions" aria-label="Reporter links">
+              {reporter && <Link className="reporterProfileLink reporterProfilePrimary" href={`/reporters/${reporter.profile.id}`}>प्रोफ़ाइल और खबरें →</Link>}
+              <Link className="reporterProfileLink" href="/reporters">सभी रिपोर्टर →</Link>
+            </nav>
+          </footer>
+          <AdPlacement placement="articleFooter"/>
+          <RelatedArticlesSection category={a.category} articles={related} />
+        </article>
+        <ArticleRightRail
+          mostRead={mostRead}
+          topAd={rightTopAd}
+          bottomAd={rightBottomAd}
+        />
       </div>
       <SiteFooter />
     </main>

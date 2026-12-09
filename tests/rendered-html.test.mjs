@@ -15,7 +15,15 @@ test("standard Next.js renders production Hindi HTML", async context => {
     if(request.url==='/auth/me'){response.statusCode=401;response.end('{"detail":"Not authenticated"}');return}
     if(request.url?.startsWith('/articles/deleted-check-slug')){
       if(!articlePresent){response.statusCode=404;response.end('{"detail":"News not found"}');return}
-      response.end(JSON.stringify({id:'test-id-1',slug:'deleted-check-slug',title:'Deleted Check Story Title',category:'देश-दुनिया',excerpt:'Excerpt text for deleted check story',body:'Body paragraph for deleted check story that is long enough.',author:'Test Author',publishedAt:'2026-12-09T00:00:00.000Z',seoKeywords:'देश-दुनिया',imageUrl:'/logo.webp',media:[{id:'vid-1',type:'video',name:'clip.mp4',size:23757657,url:'/api/backend/articles/test-id-1/media/vid-1'}]}));
+      response.end(JSON.stringify({id:'test-id-1',slug:'deleted-check-slug',title:'Deleted Check Story Title',category:'देश-दुनिया',categories:['देश-दुनिया','जयपुर'],excerpt:'Excerpt text for deleted check story',body:'Body paragraph for deleted check story that is long enough.',author:'Test Author',publishedAt:'2026-12-09T00:00:00.000Z',views:142,seoKeywords:'देश-दुनिया',imageUrl:'/logo.webp',media:[{id:'vid-1',type:'video',name:'clip.mp4',size:23757657,url:'/api/backend/articles/test-id-1/media/vid-1'}]}));
+      return;
+    }
+    if(request.url?.startsWith('/articles?')){
+      response.end(JSON.stringify({items:[
+        {id:'test-id-1',slug:'deleted-check-slug',title:'Deleted Check Story Title',category:'देश-दुनिया',excerpt:'Current story',publishedAt:'2026-12-09T00:00:00.000Z'},
+        {id:'trend-2',slug:'sample-trending-story',title:'Sample Trending Story Headline',category:'मध्य प्रदेश',excerpt:'Trending story excerpt',publishedAt:'2026-12-09T01:00:00.000Z',imageUrl:'/logo.webp'},
+        {id:'trend-3',slug:'sample-related-story',title:'Sample Related Story Headline',category:'देश-दुनिया',excerpt:'Related story excerpt',publishedAt:'2026-12-09T02:00:00.000Z'}
+      ],total:3}));
       return;
     }
     response.end(JSON.stringify(request.url==='/health'?{ok:true}:{items:[],total:0}));
@@ -63,6 +71,16 @@ test("standard Next.js renders production Hindi HTML", async context => {
     assert.match(articleHtml,/articleVideoCard/);
     assert.match(articleHtml,/articleVideoPreview/);
     assert.match(articleHtml,/articleVideoPlayBtn/);
+    assert.match(articleHtml,/articleProgressTrack/);
+    assert.match(articleHtml,/articleTools/);
+    assert.match(articleHtml,/लिंक कॉपी करें/);
+    assert.match(articleHtml,/आज की ट्रेंडिंग/);
+    assert.match(articleHtml,/ताज़ा खबरें/);
+    assert.match(articleHtml,/सबसे ज़्यादा पढ़ी गई/);
+    assert.match(articleHtml,/प्रमुख श्रेणियाँ/);
+    assert.match(articleHtml,/संबंधित समाचार/);
+    assert.match(articleHtml,/Sample Trending Story Headline/);
+    assert.match(articleHtml,/जयपुर/);
 
     articlePresent=false;
     const afterDelete=await fetch(`${base}/news/deleted-check-slug`);

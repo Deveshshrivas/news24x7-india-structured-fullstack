@@ -54,7 +54,7 @@ export default async function sitemap({ id }: { id: Promise<string> }): Promise<
  const urls: MetadataRoute.Sitemap = [];
 
  if (page === 0) {
-   const paths=['/','/latest','/e-paper','/about','/reporters','/contact','/privacy'];
+   const paths=['/','/latest','/e-paper','/about','/reporters','/contact','/privacy','/grievance','/developer'];
    urls.push(...paths.map(path=>({url: siteUrl + path,lastModified:newest,changeFrequency:path==='/'?'hourly' as const:'weekly' as const,priority:path==='/'?1:0.5})));
    
    urls.push(...[...new Set(articles.map(a=>a.category).filter(Boolean))].flatMap(category => {

@@ -183,4 +183,12 @@ test("standard Next.js renders production Hindi HTML", async context => {
     assert.match(contactHtml,/class="contactForm"/);
     assert.match(contactHtml,/news@news24x7india\.com/);
     assert.match(contactHtml,/फ़ोन नंबर/);
+
+    const devRes=await fetch(`${base}/developer`);
+    assert.equal(devRes.status,200);
+    const devHtml=await devRes.text();
+    assert.match(devHtml,/Devesh Shrivas/);
+    assert.match(devHtml,/<iframe[^>]+src="https:\/\/deveshshrivas\.github\.io\/"/);
+    assert.match(devHtml,/class="siteFooter"/);
+    assert.match(devHtml,/href="\/developer"/);
 });

@@ -21,6 +21,7 @@ export default async function SiteFooter({ settings }: { settings?: SiteSettings
           <Link href="/reporters">हमारे रिपोर्टर</Link>
           <Link href="/grievance">शिकायत निवारण</Link>
           <Link href="/privacy">गोपनीयता नीति</Link>
+          <Link href="/developer">डेवलपर</Link>
         </div>
         <div>
           <h4>संपर्क</h4>
@@ -66,7 +67,8 @@ export default async function SiteFooter({ settings }: { settings?: SiteSettings
         </div>
       </div>
       <div className="copyright">
-        © {new Date().getFullYear()} {activeSettings.siteName}. सर्वाधिकार सुरक्षित।
+        © {new Date().getFullYear()} {activeSettings.siteName}. सर्वाधिकार सुरक्षित। •{" "}
+        <Link href="/developer">Developer: Devesh Shrivas</Link>
       </div>
     </footer>
   );

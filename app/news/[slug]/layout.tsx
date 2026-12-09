@@ -33,6 +33,19 @@ type SeoArticleLookup = {
   missing: boolean;
 };
 
+function articleImageUrl(article: SeoArticle) {
+  for (const value of [article.seoImageUrl, article.imageUrl]) {
+    if (!value?.trim()) continue;
+    try {
+      const image = new URL(value, `${siteUrl}/`);
+      if (image.protocol === "https:" || image.protocol === "http:") return image.href;
+    } catch {
+      // Fall back to the next image when a stored URL is malformed.
+    }
+  }
+  return defaultSocialImage;
+}
+
 const getSeoArticle = cache(
   async (slug: string): Promise<SeoArticleLookup> => {
     try {
@@ -68,7 +81,7 @@ export async function generateMetadata({
   const description = cleanDescription(
     article.seoDescription || article.excerpt,
   );
-  const image = article.seoImageUrl || article.imageUrl || defaultSocialImage;
+  const image = articleImageUrl(article);
   const keywords = [
     ...(article.seoKeywords || "")
       .split(/[,\n]/)
@@ -142,7 +155,7 @@ export default async function NewsLayout({
           article.seoDescription || article.excerpt,
         ),
         keywords: article.seoKeywords || article.category,
-        image: [article.seoImageUrl || article.imageUrl || defaultSocialImage],
+        image: [articleImageUrl(article)],
         datePublished: article.publishedAt,
         dateModified: article.updatedAt || article.publishedAt,
         inLanguage: "hi-IN",

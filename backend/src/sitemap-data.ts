@@ -1,4 +1,24 @@
 import {db} from './database.js';
+import {iso} from './utils.js';
+
+export async function newsSitemapArticles() {
+  const now = new Date();
+  const since = new Date(now.getTime() - 48 * 60 * 60 * 1000);
+  const rows = await db.collection('articles')
+    .find(
+      {status: 'published', published_at: {$gte: since, $lte: now}},
+      {projection: {slug: 1, title: 1, published_at: 1}},
+    )
+    .sort({published_at: -1, _id: -1})
+    .limit(1000)
+    .toArray();
+
+  return rows.map(row => ({
+    slug: row.slug,
+    title: row.title,
+    publishedAt: iso(row.published_at),
+  }));
+}
 
 const cache = new Map<number, {items:unknown[]; expires:number}>();
 const pendingMap = new Map<number, Promise<unknown[]>>();

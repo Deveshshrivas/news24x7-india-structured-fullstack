@@ -11,12 +11,15 @@ import {AppError,asyncRoute,escapeRegex,objectId,routeParam,slugifyTitle} from "
 import {chooseArticleSlug} from "../article-slug.js";
 import {articleSchema} from "../validation.js";
 import {restrictArticle,assertArticleAccess} from '../article-access.js';
-import {sitemapArticles, sitemapArticleCount, invalidateSitemapCache} from '../sitemap-data.js';
+import {sitemapArticles, sitemapArticleCount, invalidateSitemapCache, newsSitemapArticles} from '../sitemap-data.js';
 import {broadcastNotification} from './notifications.js';
 
 export const articlesRouter=Router();
 articlesRouter.get('/sitemap',asyncRoute(async(req,res)=>{const page = parseInt(req.query.page as string) || 0; res.set('Cache-Control','public, max-age=60').json({items:await sitemapArticles(page)});}));
 articlesRouter.get('/sitemap-count',asyncRoute(async(_req,res)=>{res.set('Cache-Control','public, max-age=600').json({count:await sitemapArticleCount()});}));
+articlesRouter.get('/news-sitemap', asyncRoute(async (_request, response) => {
+  response.set('Cache-Control', 'no-store').json({items: await newsSitemapArticles()});
+}));
 function parseBody(body:Record<string,unknown>){return articleSchema.parse({...body,featured:body.featured===true||body.featured==="true"||body.featured==="on"})}
 articlesRouter.get('/fix-db', asyncRoute(async(req,res)=>{const cursor = db.collection('articles').find({}); let count = 0; for await (const doc of cursor) { let cat = doc.category; let modified = false; if (Array.isArray(cat)) { cat = cat.map(c => { if (typeof c === 'string' && c.startsWith('[') && c.endsWith(']')) { try { const parsed = JSON.parse(c); modified = true; return parsed; } catch(e){} } return c; }).flat(); } else if (typeof cat === 'string' && cat.startsWith('[') && cat.endsWith(']')) { try { cat = JSON.parse(cat); modified = true; } catch (e) {} } if (modified) { await db.collection('articles').updateOne({_id: doc._id}, {$set: {category: cat}}); count++; } } res.json({fixed: count});}));
 async function saveImage(file:Express.Multer.File, slug?:string){file = await optimizeImage(file);let finalName = file.originalname; if(slug) { const ext = finalName.includes(".") ? finalName.substring(finalName.lastIndexOf(".")) : ""; finalName = slug + ext; } const stream=articleImages.openUploadStream(finalName,{contentType:file.mimetype});await new Promise<void>((resolve,reject)=>Readable.from(file.buffer).pipe(stream).once("error",reject).once("finish",()=>resolve()));return stream.id}

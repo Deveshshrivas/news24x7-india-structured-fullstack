@@ -5,8 +5,10 @@ export const siteDescription =
 const configuredUrl =
   process.env.NEXT_PUBLIC_SITE_URL ||
   process.env.FRONTEND_URL ||
-  "https://news24x7india.com";
-export const siteUrl = configuredUrl.replace(/\/$/, "");
+  "https://www.news24x7india.com";
+export const siteUrl = configuredUrl
+  .replace(/^https?:\/\/news24x7india\.com\/?$/i, "https://www.news24x7india.com")
+  .replace(/\/$/, "");
 export const defaultSocialImage =
   `${siteUrl}/News24x7india%20Logo.png`;
 

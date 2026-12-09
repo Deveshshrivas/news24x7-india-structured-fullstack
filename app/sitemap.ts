@@ -2,7 +2,7 @@ import type {MetadataRoute} from 'next';
 import {siteUrl} from './seo';
 
 type Article={slug:string;category:string;publishedAt?:string;updatedAt?:string;imageUrl?:string};
-export const revalidate=300;
+export const dynamic = 'force-dynamic';
 
 export async function generateSitemaps() {
   const backend=(process.env.BACKEND_URL||'http://localhost:8000').replace(/\/$/,'');
@@ -14,11 +14,12 @@ export async function generateSitemaps() {
   return Array.from({ length: numSitemaps }, (_, id) => ({ id }));
 }
 
-export default async function sitemap({ id = 0 }: { id?: number }): Promise<MetadataRoute.Sitemap> {
+export default async function sitemap({ id }: { id: Promise<string> }): Promise<MetadataRoute.Sitemap> {
+  const page = Number(await id);
   const backend=(process.env.BACKEND_URL||'http://localhost:8000').replace(/\/$/,'');
   let articles: Article[] = [];
   try {
-    const response=await fetch(backend+'/articles/sitemap?page='+id,{signal:AbortSignal.timeout(60000),cache:'no-store'});
+    const response=await fetch(backend+'/articles/sitemap?page='+page,{signal:AbortSignal.timeout(60000),cache:'no-store'});
     if(response.ok) {
       const data = await response.json() as {items:Article[]};
       articles = data.items || [];
@@ -52,7 +53,7 @@ export default async function sitemap({ id = 0 }: { id?: number }): Promise<Meta
 
  const urls: MetadataRoute.Sitemap = [];
 
- if (id === 0) {
+ if (page === 0) {
    const paths=['/','/latest','/e-paper','/about','/reporters','/contact','/privacy'];
    urls.push(...paths.map(path=>({url: siteUrl + path,lastModified:newest,changeFrequency:path==='/'?'hourly' as const:'weekly' as const,priority:path==='/'?1:0.5})));
    

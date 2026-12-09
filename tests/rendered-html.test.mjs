@@ -10,8 +10,22 @@ test("standard Next.js renders production Hindi HTML", async context => {
   process.env.NODE_ENV='production';
   // Isolated API fixture: migration tests never write to the production database.
   let articlePresent = true;
+  let sitemapAvailable = true;
+  const publishedAt = new Date(Date.now() - 60_000).toISOString();
   const api=createServer((request,response)=>{
     response.setHeader('Content-Type','application/json');
+    if(request.url==='/articles/news-sitemap'){
+      if(!sitemapAvailable){response.writeHead(503).end();return;}
+      const items=articlePresent ? [{slug:'deleted-check-slug',title:'हिंदी समाचार & <शीर्षक>',publishedAt}] : [];
+      response.end(JSON.stringify({items}));
+      return;
+    }
+    if(request.url==='/articles/sitemap-count'){response.end('{"count":40001}');return;}
+    if(request.url?.startsWith('/articles/sitemap?page=')){
+      const page=request.url.split('=').at(-1);
+      response.end(JSON.stringify({items:[{slug:`sitemap-page-${page}`,category:'खेल',publishedAt}]}));
+      return;
+    }
     if(request.url==='/auth/me'){response.statusCode=401;response.end('{"detail":"Not authenticated"}');return}
     if(request.url==='/ads'){
       response.end(JSON.stringify({items:[{id:'ad-mid',name:'Mid Ad',placement:'midArticle',imageUrl:'/mid-ad.webp',link:''},{id:'ad-bottom',name:'Bottom Ad',placement:'homeBottom',imageUrl:'/bottom-ad.webp',link:''}]}));
@@ -81,10 +95,32 @@ test("standard Next.js renders production Hindi HTML", async context => {
     assert.equal(health.status,200);
     assert.deepEqual(await health.json(),{ok:true});
 
+    const robots=await fetch(`${base}/robots.txt`).then(response=>response.text());
+    assert.match(robots,/Sitemap: https?:\/\/[^\n]+\/news-sitemap\.xml/);
+    const newsSitemap=await fetch(`${base}/news-sitemap.xml`);
+    assert.equal(newsSitemap.status,200);
+    assert.match(newsSitemap.headers.get('content-type'),/^application\/xml\b/);
+    const newsXml=await newsSitemap.text();
+    assert.match(newsXml,/<loc>https?:\/\/[^<]+\/news\/deleted-check-slug<\/loc>/);
+    assert.match(newsXml,/<news:name>NEWS24x7 INDIA<\/news:name>/);
+    assert.match(newsXml,/<news:language>hi<\/news:language>/);
+    assert.ok(newsXml.includes(`<news:publication_date>${publishedAt}</news:publication_date>`));
+    assert.match(newsXml,/<news:title>हिंदी समाचार &amp; &lt;शीर्षक&gt;<\/news:title>/);
+
+    const sitemapPageZero=await fetch(`${base}/sitemap/0.xml`).then(response=>response.text());
+    assert.match(sitemapPageZero,/<loc>https?:\/\/[^<]+\/latest<\/loc>/);
+    assert.match(sitemapPageZero,/\/news\/sitemap-page-0<\/loc>/);
+    const sitemapPageOne=await fetch(`${base}/sitemap/1.xml`).then(response=>response.text());
+    assert.match(sitemapPageOne,/\/news\/sitemap-page-1<\/loc>/);
+
     const beforeDelete=await fetch(`${base}/news/deleted-check-slug`);
     assert.equal(beforeDelete.status,200);
     const articleHtml=await beforeDelete.text();
     assert.match(articleHtml,/Deleted Check Story Title/);
+    const articleSchema=[...articleHtml.matchAll(/<script type="application\/ld\+json">([^<]+)<\/script>/g)]
+      .flatMap(([,json])=>JSON.parse(json)['@graph'] ?? [])
+      .find(node=>node['@type']==='NewsArticle');
+    assert.match(articleSchema.image[0],/^https?:\/\/[^/]+\/logo\.webp$/);
     assert.match(articleHtml,/class="siteFooter"/);
     assert.match(articleHtml,/महत्वपूर्ण लिंक/);
     assert.match(articleHtml,/articleVideoCard/);
@@ -124,6 +160,11 @@ test("standard Next.js renders production Hindi HTML", async context => {
     articlePresent=false;
     const afterDelete=await fetch(`${base}/news/deleted-check-slug`);
     assert.equal(afterDelete.status,404);
+    const emptySitemap=await fetch(`${base}/news-sitemap.xml`);
+    assert.equal(emptySitemap.status,200);
+    assert.doesNotMatch(await emptySitemap.text(),/<news:news>/);
+    sitemapAvailable=false;
+    assert.equal((await fetch(`${base}/news-sitemap.xml`)).status,503);
 
     const grievanceRes=await fetch(`${base}/grievance`);
     assert.equal(grievanceRes.status,200);

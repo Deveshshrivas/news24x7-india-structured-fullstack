@@ -33,6 +33,7 @@ export async function initializeDatabase(){
     db.collection("oauth_codes").createIndex({expires_at:1},{expireAfterSeconds:0}),
     db.collection("audio_tracks").createIndex({position:1}),
     db.collection("breaking_news").createIndex({created_at:1}),
+    db.collection("inquiries").createIndex({created_at:-1}),
     db.collection("articles").createIndex({slug:1},{unique:true}),
     db.collection("articles").createIndex({slug_keys:1},{unique:true,sparse:true}),
     db.collection("articles").createIndex({status:1,published_at:-1}),

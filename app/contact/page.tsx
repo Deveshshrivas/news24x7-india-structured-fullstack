@@ -33,7 +33,7 @@ export default async function Contact() {
           <article>
             <span>फोन और ईमेल</span>
             <h3>{settings.contactPhone || "98062 39561 • 94259 09162"}</h3>
-            <p>{settings.contactEmail}</p>
+            <p>{settings.contactEmail?.trim() || "news@news24x7india.com"}</p>
           </article>
         </div>
         <ContactForm />

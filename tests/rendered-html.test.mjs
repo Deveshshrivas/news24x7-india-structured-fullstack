@@ -121,4 +121,20 @@ test("standard Next.js renders production Hindi HTML", async context => {
     articlePresent=false;
     const afterDelete=await fetch(`${base}/news/deleted-check-slug`);
     assert.equal(afterDelete.status,404);
+
+    const grievanceRes=await fetch(`${base}/grievance`);
+    assert.equal(grievanceRes.status,200);
+    const grievanceHtml=await grievanceRes.text();
+    assert.match(grievanceHtml,/news@news24x7india\.com/);
+    assert.doesNotMatch(grievanceHtml,/grievance@news24x7india\.com/);
+    assert.match(grievanceHtml,/class="notice"/);
+    assert.match(grievanceHtml,/class="contactForm"/);
+    assert.match(grievanceHtml,/शिकायत दर्ज करें/);
+
+    const contactRes=await fetch(`${base}/contact`);
+    assert.equal(contactRes.status,200);
+    const contactHtml=await contactRes.text();
+    assert.match(contactHtml,/class="contactForm"/);
+    assert.match(contactHtml,/news@news24x7india\.com/);
+    assert.match(contactHtml,/फ़ोन नंबर/);
 });

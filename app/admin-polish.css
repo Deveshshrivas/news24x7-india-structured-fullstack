@@ -248,3 +248,41 @@
 .hoverableRow:hover {
   background: var(--surface-hover);
 }
+
+.adminShell .inquiryFilters{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+.adminShell .inquiryTabs{display:flex;flex-wrap:wrap;gap:8px}
+.adminShell .inquiryTabs button,.adminShell .inquiryFilters select{min-height:38px;padding:7px 14px;border:1px solid var(--admin-border);border-radius:8px;font-size:12px;font-weight:700}
+.adminShell .inquiryList{display:grid;gap:14px}
+.adminShell .inquiryCard{background:var(--admin-surface);color:var(--admin-text);border:1px solid var(--admin-border);border-radius:var(--admin-radius);padding:18px;box-shadow:var(--admin-shadow);display:grid;gap:12px}
+.adminShell .inquiryCardTop{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.adminShell .inquiryCardTop time{color:var(--admin-muted);font-size:11px;white-space:nowrap}
+.adminShell .inquiryBadges{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.adminShell .inquiryBadge,.adminShell .inquiryStatus{display:inline-flex;align-items:center;padding:4px 9px;border-radius:999px;font-size:11px;font-weight:800}
+.adminShell .inquiryBadge.grievance{background:#fff0f1;color:#c8102e}
+.adminShell .inquiryBadge.contact{background:#eef3ff;color:#2759b5}
+.adminShell .inquiryStatus.new{background:#fef3c7;color:#92400e}
+.adminShell .inquiryStatus.in_progress{background:#e0f2fe;color:#075985}
+.adminShell .inquiryStatus.resolved{background:#dcfce7;color:#166534}
+.adminShell .inquiryMeta{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:12px;color:var(--admin-muted)}
+.adminShell .inquiryMeta a,.adminShell .inquiryRef a{color:#e21d2e;text-decoration:underline;overflow-wrap:anywhere}
+.adminShell .inquiryRef{margin:0;font-size:12px;color:var(--admin-muted);overflow-wrap:anywhere}
+.adminShell .inquiryMessage{margin:0;padding:12px 14px;border-radius:8px;border:1px solid var(--admin-border);background:var(--admin-surface-soft);color:var(--admin-text);font-size:13px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
+.adminShell .inquiryActions{display:grid;grid-template-columns:1fr auto auto auto;gap:10px;align-items:center}
+.adminShell .inquiryActions input,.adminShell .inquiryActions select{min-height:38px;padding:7px 11px;border:1px solid var(--admin-border);border-radius:7px;font-size:12px}
+.adminShell .inquiryActions button{min-height:38px;padding:7px 14px;border-radius:7px;font-size:12px;font-weight:700;border:1px solid var(--admin-border)}
+.adminShell .inquiryActions .danger{color:#d51e31}
+.adminShell .dashboardInboxPanel{max-width:1500px;margin:0 auto 22px}
+.adminShell .dashboardInboxEmpty{padding:18px 20px;margin:0;color:var(--admin-muted);font-size:12px}
+.adminShell .dashboardInboxList{display:grid}
+.adminShell .dashboardInboxRow{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:14px 20px;border-top:1px solid var(--admin-border);cursor:pointer;transition:background-color .15s}
+.adminShell .dashboardInboxRow:hover{background:var(--admin-surface-soft)}
+.adminShell .dashboardInboxRow>div{min-width:0}
+.adminShell .dashboardInboxRow b{display:block;font-size:13px;margin-bottom:3px;color:var(--admin-text)}
+.adminShell .dashboardInboxRow p{margin:0 0 3px;font-size:12px;color:var(--admin-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.adminShell .dashboardInboxRow small{font-size:11px;color:var(--admin-muted)}
+@media(max-width:720px){
+  .adminShell .inquiryActions{grid-template-columns:1fr 1fr}
+  .adminShell .inquiryActions input{grid-column:1/-1}
+  .adminShell .dashboardInboxRow{grid-template-columns:1fr auto}
+  .adminShell .dashboardInboxRow>div{grid-column:1/-1}
+}

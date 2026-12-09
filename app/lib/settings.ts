@@ -44,7 +44,13 @@ export const getSiteSettings = cache(async (): Promise<SiteSettings> => {
     const backend = (process.env.BACKEND_URL || "http://localhost:8000").replace(/\/$/, "");
     const res = await fetch(`${backend}/settings`, { next: { revalidate: 60 } }); // Cache for 60 seconds
     if (res.ok) {
-      return await res.json();
+      const data = await res.json();
+      return {
+        ...DEFAULT_SETTINGS,
+        ...data,
+        contactEmail: data?.contactEmail?.trim() || DEFAULT_SETTINGS.contactEmail,
+        address: data?.address?.trim() || DEFAULT_SETTINGS.address,
+      };
     }
   } catch (error) {
     console.error("Failed to fetch settings, using defaults", error);

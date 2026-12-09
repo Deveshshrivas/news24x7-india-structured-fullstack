@@ -33,6 +33,12 @@
 [data-theme="dark"] .contactForm textarea { background: #0b1522; border-color: #1f3756; color: white; }
 [data-theme="dark"] .steps li { background: #132337; border-left-color: var(--red); color: white; }
 [data-theme="dark"] .steps li p { color: #aab6c5; }
+[data-theme="dark"] .notice { background: #132337; border-color: #253d5c; border-left: 4px solid var(--red); color: #f8fafc; }
+[data-theme="dark"] .notice b { color: #ff8292; }
+[data-theme="dark"] .notice p { color: #d5dfec; }
+[data-theme="dark"] .notice a { color: #ff8292; }
+[data-theme="dark"] .successMsg { color: #4ade80; }
+[data-theme="dark"] .errorMsg { color: #ff7a85; }
 /* Dark-only contrast tokens. Red fills remain dark enough for white labels. */
 [data-theme="dark"]{--ink:#f1f5f9;--muted:#bac6d5;--line:#445268;--paper:#202c3c;--dark-accent:#ff8292}
 [data-theme="dark"] body{background:#111923;color:#f1f5f9}

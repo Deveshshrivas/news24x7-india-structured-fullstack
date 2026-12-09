@@ -22,6 +22,7 @@ import {usersRouter} from "./routes/users.js";
 import {mediaRouter} from "./routes/media.js";
 import {adsRouter} from "./routes/ads.js";
 import {settingsRouter} from "./routes/settings.js";
+import {inquiriesRouter} from "./routes/inquiries.js";
 import {notificationsRouter} from "./routes/notifications.js";
 import {AppError,asyncRoute} from "./utils.js";
 import {latestChannelVideo} from "./channel-video.js";
@@ -58,7 +59,7 @@ app.get("/debug-pool", async (_req, res) => {
   });
 });
 app.get("/health",asyncRoute(async(_request,response)=>{await db.command({ping:1});response.json({ok:true})}));
-app.get("/docs",(_request,response)=>response.type("html").send(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>NEWS24x7 API</title><style>body{max-width:900px;margin:40px auto;padding:0 20px;font:16px system-ui;color:#172033}code{background:#f1f3f5;padding:3px 6px;border-radius:4px}li{margin:10px 0}</style></head><body><h1>NEWS24x7 India API</h1><p>Node.js, Express and MongoDB backend.</p><h2>Endpoints</h2><ul><li><code>GET /health</code></li><li><code>/auth/register · /auth/login · /auth/google · /auth/me · /auth/logout</code></li><li><code>/dashboard/stats</code> — live newsroom totals</li><li><code>/users</code> — super-admin user management</li><li><code>/articles</code> — article CRUD and search</li><li><code>/categories</code> — category and subcategory CRUD</li><li><code>/reporters</code> — reporter profiles and photos</li><li><code>/breaking</code> — breaking-news CRUD</li><li><code>/audio</code> — MP3 upload, ordering and streaming</li></ul></body></html>`));
+app.get("/docs",(_request,response)=>response.type("html").send(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>NEWS24x7 API</title><style>body{max-width:900px;margin:40px auto;padding:0 20px;font:16px system-ui;color:#172033}code{background:#f1f3f5;padding:3px 6px;border-radius:4px}li{margin:10px 0}</style></head><body><h1>NEWS24x7 India API</h1><p>Node.js, Express and MongoDB backend.</p><h2>Endpoints</h2><ul><li><code>GET /health</code></li><li><code>/auth/register · /auth/login · /auth/google · /auth/me · /auth/logout</code></li><li><code>/dashboard/stats</code> — live newsroom totals</li><li><code>/users</code> — super-admin user management</li><li><code>/articles</code> — article CRUD and search</li><li><code>/categories</code> — category and subcategory CRUD</li><li><code>/reporters</code> — reporter profiles and photos</li><li><code>/breaking</code> — breaking-news CRUD</li><li><code>/audio</code> — MP3 upload, ordering and streaming</li><li><code>/inquiries</code> — contact and grievance submissions</li></ul></body></html>`));
 app.use("/auth",authRouter);
 app.use("/dashboard",dashboardRouter);
 app.use("/users",usersRouter);
@@ -73,6 +74,7 @@ app.use("/reporters",reportersRouter);
 app.use("/media",mediaRouter);
 app.use("/ads",adsRouter);
 app.use("/settings",settingsRouter);
+app.use("/inquiries",inquiriesRouter);
 app.use("/notifications",notificationsRouter);
 app.use((_request,response)=>response.status(404).json({detail:"Not found"}));
 

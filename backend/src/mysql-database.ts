@@ -161,7 +161,7 @@ class Collection{
  };return{toArray:run,next:async()=>(await run())[0]||null}}
 }
 export const mysqlDb={collection:(name:string)=>new Collection(name),command:async(_command:Document)=>{await mysqlPool.query('SELECT 1');return{ok:1}}} as unknown as Db;
-const collections=['articles','categories','users','reporters','audio_tracks','breaking_news','oauth_codes','reading_sessions','site_settings','local_uploads','audio_files.files','audio_files.chunks','article_images.files','article_images.chunks','reporter_photos.files','reporter_photos.chunks','ads','ad_banners.files','ad_banners.chunks'];
+const collections=['articles','categories','users','reporters','audio_tracks','breaking_news','oauth_codes','reading_sessions','site_settings','local_uploads','audio_files.files','audio_files.chunks','article_images.files','article_images.chunks','reporter_photos.files','reporter_photos.chunks','ads','ad_banners.files','ad_banners.chunks','inquiries'];
 export async function initializeMysql(){
  const [manifest]=await mysqlPool.query<RowDataPacket[]>('SELECT * FROM migration_manifest');
  if(!manifest.length||manifest.some(r=>!r.verified))throw Error('MySQL migration is not fully verified');
@@ -174,7 +174,7 @@ export async function initializeMysql(){
   const additions=Object.entries(columns).filter(([,column])=>!present.has(column)).map(([field,column])=>`ADD COLUMN ${identifier(column)} ${numeric.has(field)?'DECIMAL(24,4)':['title','excerpt','seo_keywords'].includes(field)?'LONGTEXT':'VARCHAR(512)'} GENERATED ALWAYS AS (${expression(field,false)}) STORED`);
   if(additions.length)await mysqlPool.query(`ALTER TABLE ${identifier(table)} ${additions.join(',')}`);
   const [indexes]=await mysqlPool.query<RowDataPacket[]>(`SHOW INDEX FROM ${identifier(table)}`);const indexNames=new Set(indexes.map(r=>r.Key_name));
-  const specs:Record<string,string[]>=name==='articles'?{app_status_date:['v_status','v_published'],app_category_date:['v_category','v_published'],app_slug:['v_slug'],app_views_date:['v_status','v_views','v_published']}:name==='categories'?{app_slug:['v_slug'],app_position_name:['v_position','v_name']}:name==='users'?{app_email:['v_email']}:name==='reporters'?{app_email:['v_email'],app_name:['v_name']}:['oauth_codes','reading_sessions'].includes(name)?{app_expiry:['v_expires']}:name==='audio_tracks'?{app_position:['v_position']}:name==='breaking_news'?{app_created:['v_created']}:{};
+  const specs:Record<string,string[]>=name==='articles'?{app_status_date:['v_status','v_published'],app_category_date:['v_category','v_published'],app_slug:['v_slug'],app_views_date:['v_status','v_views','v_published']}:name==='categories'?{app_slug:['v_slug'],app_position_name:['v_position','v_name']}:name==='users'?{app_email:['v_email']}:name==='reporters'?{app_email:['v_email'],app_name:['v_name']}:['oauth_codes','reading_sessions'].includes(name)?{app_expiry:['v_expires']}:name==='audio_tracks'?{app_position:['v_position']}:name==='breaking_news'||name==='inquiries'?{app_created:['v_created']}:{};
   for(const index of indexNames)if(typeof index==='string'&&index.startsWith('app_')&&!(index in specs))await mysqlPool.query(`ALTER TABLE ${identifier(table)} DROP INDEX ${identifier(index)}`);
   for(const [index,cols]of Object.entries(specs))if(!indexNames.has(index))await mysqlPool.query(`ALTER TABLE ${identifier(table)} ADD INDEX ${identifier(index)} (${cols.map(identifier).join(',')})`);
  }

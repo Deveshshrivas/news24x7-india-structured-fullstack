@@ -1,6 +1,8 @@
-﻿import { MongoClient } from 'mongodb';
+import { MongoClient } from 'mongodb';
 async function check() {
-  const uri = "mongodb+srv://deveshshrivas060:Gq7mmeGubT8twoD8@cluster0.w8nmlpu.mongodb.net/?retryWrites=true&w=majority";
+
+  const uri = process.env.MONGODB_URI;
+  if (!uri) throw new Error("Set MONGODB_URI before running this script");
   const client = new MongoClient(uri);
   await client.connect();
   const db = client.db('news24x7');

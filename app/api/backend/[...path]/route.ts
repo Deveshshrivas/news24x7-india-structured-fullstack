@@ -21,6 +21,6 @@ async function proxy(request:Request,{params}:{params:Promise<{path:string[]}>})
   if(!['GET','HEAD'].includes(request.method))init.body=await boundedBody(request) as BodyInit;
   const upstream=await fetch(target,init),outHeaders=new Headers(upstream.headers);outHeaders.delete('content-encoding');outHeaders.delete('content-length');
   return new Response(upstream.body,{status:upstream.status,headers:outHeaders});
- }catch(error: any){return Response.json({detail:error instanceof RangeError?'Media request is too large (maximum 82 MB total).':'The backend is temporarily unavailable. Please retry.', proxyError: error?.message, proxyStack: error?.stack},{status:error instanceof RangeError?413:502,headers:{'Cache-Control':'no-store'}})}
+ }catch(error){return Response.json({detail:error instanceof RangeError?'Media request is too large (maximum 82 MB total).':'The backend is temporarily unavailable. Please retry.'},{status:error instanceof RangeError?413:502,headers:{'Cache-Control':'no-store'}})}
 }
 export const GET=proxy;export const HEAD=proxy;export const POST=proxy;export const PATCH=proxy;export const PUT=proxy;export const DELETE=proxy;

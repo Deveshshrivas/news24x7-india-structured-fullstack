@@ -1,10 +1,8 @@
 // Managed hosting entry: one public frontend, with a private loopback API.
-import {spawn} from 'node:child_process';
 import {access} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import {setTimeout as delay} from 'node:timers/promises';
-import {existsSync, writeFileSync, readFileSync} from 'node:fs';
-import {createRequire} from 'node:module';
+import {existsSync} from 'node:fs';
 
 // Upload .env privately beside this entry file. Platform environment values win.
 const envFile=new URL('./.env',import.meta.url);
@@ -15,7 +13,6 @@ if(existsSync(envFile)){
   const safeEnv = new URL('../../../../safe_env.txt', import.meta.url);
   if(existsSync(safeEnv)) {
     process.loadEnvFile(fileURLToPath(safeEnv));
-    writeFileSync(fileURLToPath(envFile), readFileSync(fileURLToPath(safeEnv)));
   }
 }
 
@@ -60,7 +57,7 @@ await initializeDatabase();
 async function injectExpress(app, url, method = 'GET', headers = {}, body = null) {
   return new Promise((resolve, reject) => {
     let timeout = setTimeout(() => {
-      console.error('injectExpress TIMEOUT on', url);
+      console.error('Internal API request timed out');
       reject(new Error('injectExpress Timeout'));
     }, 10000);
 
@@ -117,7 +114,7 @@ async function injectExpress(app, url, method = 'GET', headers = {}, body = null
 const originalFetch = global.fetch;
 global.fetch = async (input, init = {}) => {
   const urlStr = typeof input === 'string' ? input : (input instanceof URL ? input.href : (input && input.url ? input.url : ''));
-  if (urlStr.startsWith(backendUrl)) {
+  if (urlStr === backendUrl || urlStr.startsWith(backendUrl + '/')) {
     const path = urlStr.substring(backendUrl.length) || '/';
     return injectExpress(backendApp, path, init.method || 'GET', init.headers || {}, init.body);
   }
@@ -132,13 +129,13 @@ if (!stopping) {
   app.prepare().then(() => {
     // LiteSpeed Node (Hostinger) will intercept this listen() call!
     const server = http.createServer((req, res) => {
-      if (req.url.startsWith('/api/backend')) {
-         req.url = req.url.replace('/api/backend', '');
-         if (req.url === '') req.url = '/';
+      if (req.url === '/api/backend' || req.url.startsWith('/api/backend/') || req.url.startsWith('/api/backend?')) {
+         const rest = req.url.slice('/api/backend'.length);
+         req.url = rest.startsWith('/') ? rest : '/' + rest;
          backendApp(req, res);
       } else {
         handle(req, res).catch((err) => {
-          console.error('Error handling request', err);
+          console.error('Error handling request', err instanceof Error ? err.name : 'UnknownError');
           res.statusCode = 500;
           res.end('Internal Server Error');
         });

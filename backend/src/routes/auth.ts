@@ -1,14 +1,14 @@
-import {randomBytes} from "node:crypto";
+import {randomBytes,randomUUID} from "node:crypto";
 import {Router} from "express";
 import {z} from "zod";
-import {objectId} from "../utils.js";
 import jwt from "jsonwebtoken";
 import {config} from "../config.js";
 import {db} from "../database.js";
 import {authenticate,clearSessionCookie,createToken,passwords,publicUser,setSessionCookie} from "../security.js";
 import type {AuthedRequest,UserDocument} from "../types.js";
 import {AppError,asyncRoute} from "../utils.js";
-import {exchangeSchema,loginSchema} from "../validation.js";
+import {exchangeSchema,loginSchema,newPasswordSchema} from "../validation.js";
+import {broadcastNotification,closeUserNotificationStreams} from "./notifications.js";
 
 export const authRouter=Router();
 
@@ -49,33 +49,50 @@ authRouter.get("/me",authenticate,(request:AuthedRequest,response)=>response.jso
 const updateProfileSchema = z.object({
   name: z.string().trim().min(2).max(80).optional(),
   email: z.string().email().optional(),
-  password: z.string().min(8).max(128).optional()
+  password: newPasswordSchema.optional(),
+  currentPassword: z.string().min(1).max(128).optional(),
 });
 
 authRouter.patch("/profile", authenticate, asyncRoute(async (request: AuthedRequest, response) => {
   const body = updateProfileSchema.parse(request.body);
-  const updates: any = { updated_at: new Date() };
+  const user = request.user!;
+  const email = body.email?.toLowerCase();
+  const emailChanged = email !== undefined && email !== user.email;
+  const credentialsChanged = emailChanged || Boolean(body.password);
+  const updates: Partial<UserDocument> & { updated_at: Date } = { updated_at: new Date() };
   if (body.name) updates.name = body.name;
-  if (body.email) {
-    const email = body.email.toLowerCase();
-    if (email !== request.user?.email) {
-      if (await db.collection("users").findOne({ email })) throw new AppError(409, "Email already registered");
-      updates.email = email;
+  if (credentialsChanged) {
+    if (!user.password_hash) throw new AppError(403, "Contact the super admin to change credentials for this account");
+    if (!body.currentPassword || !await passwords.verify(body.currentPassword, user.password_hash)) {
+      throw new AppError(403, "Enter your current password to change your email or password");
     }
+    updates.session_version = randomUUID();
+  }
+  const users = db.collection<UserDocument>("users");
+  if (emailChanged) {
+    if (await users.findOne({email})) throw new AppError(409, "Email already registered");
+    updates.email = email;
   }
   if (body.password) {
     updates.password_hash = await passwords.hash(body.password);
   }
-  
-  await db.collection("users").updateOne(
-    { _id: request.user!._id },
-    { $set: updates }
+  const updatedUser = await users.findOneAndUpdate(
+    {
+      _id: user._id,
+      active: {$ne: false},
+      session_version: user.session_version ?? {$exists: false},
+    },
+    {$set: updates},
+    {returnDocument: "after"},
   );
-  
-  import('./notifications.js').then(({ broadcastNotification }) => broadcastNotification(`Profile updated: ${request.user!.name}`));
-  
-  const updatedUser = await db.collection("users").findOne({ _id: request.user!._id });
-  response.json({ user: publicUser(updatedUser as UserDocument) });
+  if (!updatedUser) throw new AppError(409, "Account changed. Sign in again and retry.");
+
+  if (credentialsChanged) {
+    setSessionCookie(response, createToken(updatedUser));
+    closeUserNotificationStreams(String(user._id));
+  }
+  broadcastNotification(`Profile updated: ${user.name}`);
+  response.json({ user: publicUser(updatedUser) });
 }));
 
 authRouter.post("/logout",(_request,response)=>{clearSessionCookie(response);response.json({ok:true})});

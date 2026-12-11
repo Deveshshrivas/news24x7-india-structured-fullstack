@@ -9,7 +9,7 @@ import {AppError} from "./utils.js";
 
 export const rolePermissions:Record<Role,Set<string>>={super_admin:new Set(["*"]),admin:new Set(["articles","categories","reporters","breaking","audio","ads","inquiries"]),editor:new Set(["articles","categories","reporters","breaking","audio"]),reporter:new Set(["articles"]),ad_manager:new Set(["ads"])};
 export function publicUser(user:UserDocument){return{id:String(user._id),name:user.name,email:user.email,role:user.role,active:user.active??true,avatar:user.avatar}}
-export function createToken(user:UserDocument){return jwt.sign({sub:String(user._id),email:user.email},config.jwtSecret,{algorithm:"HS256",expiresIn:"7d"})}
+export function createToken(user:UserDocument){return jwt.sign({sub:String(user._id),sessionVersion:user.session_version},config.jwtSecret,{algorithm:"HS256",expiresIn:"7d"})}
 const cookieOptions:CookieOptions={httpOnly:true,secure:config.cookieSecure,sameSite:'lax',path:"/",maxAge:7*24*60*60*1000};
 export function setSessionCookie(response:Response,token:string){response.cookie("news_token",token,cookieOptions)}
 export function clearSessionCookie(response:Response){response.clearCookie("news_token",{httpOnly:true,secure:config.cookieSecure,sameSite:'lax',path:"/"})}
@@ -21,7 +21,7 @@ export async function getCurrentUser(request:AuthedRequest){
   try{const decoded=jwt.verify(raw,config.jwtSecret,{algorithms:["HS256"]});if(typeof decoded==="string"||!decoded.sub)throw new Error();payload=decoded}catch{throw new AppError(401,"Invalid session")}
   if(!ObjectId.isValid(String(payload.sub)))throw new AppError(401,"Invalid session");
   const user=await db.collection<UserDocument>("users").findOne({_id:new ObjectId(String(payload.sub))});
-  if(!user)throw new AppError(401,"Invalid session");
+  if(!user||payload.sessionVersion!==user.session_version)throw new AppError(401,"Invalid session");
   if(user.active===false)throw new AppError(403,"Account disabled");
   return user;
 }

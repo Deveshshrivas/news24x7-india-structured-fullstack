@@ -65,3 +65,4 @@ Thumbs.db
 /uploads/*
 /.backups/
 env-dump.json
+safe_env.txt

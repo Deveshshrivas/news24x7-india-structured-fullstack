@@ -21,11 +21,13 @@ export default function ProfileSettings({
     e.preventDefault();
     setLoading(true);
     setError("");
-    const f = new FormData(e.currentTarget);
+    const form = e.currentTarget;
+    const f = new FormData(form);
     const body: Record<string, string> = {};
     if (f.get("name")) body.name = String(f.get("name"));
     if (f.get("email")) body.email = String(f.get("email"));
     if (f.get("password")) body.password = String(f.get("password"));
+    if (f.get("currentPassword")) body.currentPassword = String(f.get("currentPassword"));
 
     try {
       const res = await fetch("/api/backend/auth/profile", {
@@ -35,8 +37,9 @@ export default function ProfileSettings({
       });
       if (res.ok) {
         notify(localize(language, "प्रोफाइल अपडेट हो गई", "Profile updated successfully"));
-        if (body.password) {
-           (e.target as HTMLFormElement).reset();
+        for (const name of ["password", "currentPassword"]) {
+          const input = form.elements.namedItem(name);
+          if (input instanceof HTMLInputElement) input.value = "";
         }
       } else {
         const data = await res.json();
@@ -61,8 +64,12 @@ export default function ProfileSettings({
         <input name="email" type="email" defaultValue={user.email} required />
       </label>
       <label>
+        {localize(language, "ईमेल या पासवर्ड बदलने के लिए वर्तमान पासवर्ड", "Current password for email or password changes")}
+        <input name="currentPassword" type="password" autoComplete="current-password" />
+      </label>
+      <label>
         {localize(language, "नया पासवर्ड (अगर बदलना हो)", "New Password (Optional)")}
-        <input name="password" type="password" minLength={8} placeholder={localize(language, "नया पासवर्ड दर्ज करें", "Enter new password")} />
+        <input name="password" type="password" minLength={8} autoComplete="new-password" placeholder={localize(language, "नया पासवर्ड दर्ज करें", "Enter new password")} />
       </label>
       {error && <div className="teamError" role="alert">{error}</div>}
       <button className="primary" disabled={loading}>

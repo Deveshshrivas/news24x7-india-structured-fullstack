@@ -45,6 +45,7 @@ app.use(express.json({limit:"1mb"}));
 app.use(cookieParser());
 app.use(requestContext,mutationLimiter);
 app.use('/auth/login',loginLimiter);
+app.patch('/auth/profile',loginLimiter);
 app.use('/auth/exchange',exchangeLimiter);
 app.use('/auth/google',exchangeLimiter);
 app.get('/youtube/latest',asyncRoute(async(_request,response)=>{response.set('Cache-Control','no-store').json(await latestChannelVideo())}));

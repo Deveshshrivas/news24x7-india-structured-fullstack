@@ -1,10 +1,19 @@
 import { Router, type Response } from 'express';
 import { authenticate } from '../security.js';
+import type { AuthedRequest } from '../types.js';
 
 export const notificationsRouter = Router();
 
 // Store active SSE connections
 const clients = new Set<Response>();
+
+export function closeUserNotificationStreams(userId: string) {
+  for (const client of clients) {
+    if (client.locals.userId !== userId) continue;
+    clients.delete(client);
+    client.end();
+  }
+}
 
 /**
  * Broadcast a message to all connected admins.
@@ -33,12 +42,13 @@ setInterval(() => {
       clients.delete(client);
     }
   }
-}, 15000);
+}, 15000).unref();
 
-notificationsRouter.get('/stream', authenticate, (req: any, res) => {
-  res.locals.role = req.user.role;
+notificationsRouter.get('/stream', authenticate, (req: AuthedRequest, res) => {
+  res.locals.role = req.user!.role;
+  res.locals.userId = String(req.user!._id);
   res.setHeader('Content-Type', 'text/event-stream');
-  res.setHeader('Cache-Control', 'no-cache');
+  res.setHeader('Cache-Control', 'private, no-store');
   res.setHeader('Connection', 'keep-alive');
   res.setHeader('X-Accel-Buffering', 'no');
   

@@ -1,9 +1,11 @@
+import {randomUUID} from "node:crypto";
 import {Router} from "express";
 import {db} from "../database.js";
 import {passwords,publicUser,requireSuperAdmin,authenticate} from "../security.js";
 import type {AuthedRequest,UserDocument} from "../types.js";
 import {AppError,asyncRoute,objectId,routeParam} from "../utils.js";
 import {createUserSchema,userRoleSchema} from "../validation.js";
+import {closeUserNotificationStreams} from "./notifications.js";
 
 export const usersRouter=Router();
 
@@ -29,4 +31,14 @@ usersRouter.post("/",authenticate,asyncRoute(async(request:AuthedRequest,respons
 }));
 
 // PATCH: only super_admin
-usersRouter.patch("/:userId",requireSuperAdmin,asyncRoute(async(request:AuthedRequest,response)=>{const userId=routeParam(request.params.userId),body=userRoleSchema.parse(request.body);if(String(request.user!._id)===userId&&(!body.active||body.role!==request.user!.role))throw new AppError(400,"You cannot deactivate or change the role of your own account");await db.collection("users").updateOne({_id:objectId(userId)},{$set:{role:body.role,active:body.active}});response.json({ok:true})}));
+usersRouter.patch("/:userId",requireSuperAdmin,asyncRoute(async(request:AuthedRequest,response)=>{
+  const userId=routeParam(request.params.userId);
+  const {role,active}=userRoleSchema.parse(request.body);
+  if(String(request.user!._id)===userId&&(!active||role!==request.user!.role))throw new AppError(400,"You cannot deactivate or change the role of your own account");
+  const result=await db.collection("users").updateOne(
+    {_id:objectId(userId),$or:[{role:{$ne:role}},{active:{$ne:active}}]},
+    {$set:{role,active,session_version:randomUUID()}},
+  );
+  if(result.modifiedCount)closeUserNotificationStreams(userId);
+  response.json({ok:true});
+}));

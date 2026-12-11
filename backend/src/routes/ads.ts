@@ -8,8 +8,9 @@ import {Readable} from "node:stream";
 import {ObjectId} from "mongodb";
 import {broadcastNotification} from "./notifications.js";
 import {optimizeImage} from "../optimize-image.js";
+import {validateMedia} from "../media-library.js";
 
-import { bannerUploadOptions } from "../banner-upload.js";
+import {bannerUploadOptions, isAllowedBannerMime} from "../banner-upload.js";
 
 export const adsRouter = Router();
 const upload = multer(bannerUploadOptions()).single("banner");
@@ -24,7 +25,9 @@ adsRouter.get("/:id/image", asyncRoute(async (req, res) => {
   if (!ad || !ad.imageId) throw new AppError(404, "Ad image not found");
   const file = await adBanners.find({ _id: new ObjectId(ad.imageId) }).next();
   if (!file) throw new AppError(404, "Ad image file not found");
-  res.set("Content-Type", file.contentType || "image/jpeg");
+  const mime = ("contentType" in file ? file.contentType : undefined) ?? file.metadata?.contentType ?? "image/jpeg";
+  if (typeof mime !== "string" || !isAllowedBannerMime(mime)) throw new AppError(415, "Unsupported ad image format");
+  res.set("Content-Type", mime.trim());
   res.set("Cache-Control", "public, max-age=86400");
   adBanners.openDownloadStream(new ObjectId(ad.imageId)).pipe(res);
 }));
@@ -34,6 +37,7 @@ adsRouter.post("/", requirePermission("ads"), upload, asyncRoute(async (req: Aut
   let imageId = null;
   let imageUrl = "";
   if (req.file) {
+    validateMedia(req.file);
     req.file = await optimizeImage(req.file);
     const stream = adBanners.openUploadStream(req.file.originalname, { contentType: req.file.mimetype });
     await new Promise<void>((resolve, reject) => Readable.from(req.file!.buffer).pipe(stream).once("error", reject).once("finish", () => resolve()));

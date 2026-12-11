@@ -1,1 +1,11 @@
-﻿import { MongoClient } from 'mongodb'; async function run() { const uri = 'mongodb+srv://deveshshrivas060:Gq7mmeGubT8twoD8@cluster0.w8nmlpu.mongodb.net/?retryWrites=true&w=majority'; const client = new MongoClient(uri); await client.connect(); const db = client.db('news24x7'); const count = await db.collection('articles').countDocuments(); console.log('Count:', count); process.exit(0); } run();
+import {MongoClient} from 'mongodb';
+const uri = process.env.MONGODB_URI;
+if (!uri) throw new Error('Set MONGODB_URI before running this script');
+
+const client = new MongoClient(uri);
+try {
+  const db = client.db('news24x7');
+  console.log('Count:', await db.collection('articles').countDocuments());
+} finally {
+  await client.close();
+}

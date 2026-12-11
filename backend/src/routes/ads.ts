@@ -9,8 +9,10 @@ import {ObjectId} from "mongodb";
 import {broadcastNotification} from "./notifications.js";
 import {optimizeImage} from "../optimize-image.js";
 
+import { bannerUploadOptions } from "../banner-upload.js";
+
 export const adsRouter = Router();
-const upload = multer({storage: multer.memoryStorage()}).single("banner");
+const upload = multer(bannerUploadOptions()).single("banner");
 
 adsRouter.get("/", asyncRoute(async (req, res) => {
   const items = await db.collection("ads").find({ active: true }).sort({ created_at: -1 }).toArray();

@@ -19,8 +19,6 @@ if(existsSync(envFile)){
   }
 }
 
-writeFileSync('env-dump.json', JSON.stringify(process.env, null, 2));
-
 const root=fileURLToPath(new URL('.',import.meta.url));
 const port=Number(process.env.PORT||3000);
 const apiPort=Number(process.env.API_INTERNAL_PORT||(port===8000?8001:8000));

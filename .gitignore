@@ -64,3 +64,4 @@ Thumbs.db
 /uploads/
 /uploads/*
 /.backups/
+env-dump.json

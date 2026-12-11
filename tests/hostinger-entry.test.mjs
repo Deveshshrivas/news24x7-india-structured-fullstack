@@ -29,6 +29,8 @@ test('server entry does not dump env secrets and gitignore ignores env-dump.json
 test('AI crawler blocking covers content and the API while allowing robots.txt and search crawlers',()=>{
   assert.equal(shouldBlockAiCrawler('/news/test','Mozilla/5.0 (compatible; GPTBot/1.0)'),true);
   assert.equal(shouldBlockAiCrawler('/api/backend/articles','claude-searchbot/1.0'),true);
+  assert.equal(shouldBlockAiCrawler('/','meta-webindexer/1.0'),true);
+  assert.equal(shouldBlockAiCrawler('/','Mozilla/5.0 (compatible; PetalBot)'),true);
   assert.equal(shouldBlockAiCrawler('/robots.txt?refresh=1','GPTBot/1.0'),false);
   assert.equal(shouldBlockAiCrawler('/news-sitemap.xml','Googlebot/2.1'),false);
   assert.equal(shouldBlockAiCrawler('/','bingbot/2.0'),false);

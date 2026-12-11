@@ -5,8 +5,10 @@ export const aiCrawlers = [
   "Claude-SearchBot",
   "PerplexityBot",
   "Meta-ExternalAgent",
+  "Meta-WebIndexer",
   "Amazonbot",
   "Bytespider",
+  "PetalBot",
   "CCBot",
   "MistralAI-Training",
 ];

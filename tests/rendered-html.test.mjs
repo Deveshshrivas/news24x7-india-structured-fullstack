@@ -97,6 +97,11 @@ test("standard Next.js renders production Hindi HTML", async context => {
 
     const robots=await fetch(`${base}/robots.txt`).then(response=>response.text());
     assert.match(robots,/Sitemap: https?:\/\/[^\n]+\/news-sitemap\.xml/);
+    const groups=robots.trim().split(/\r?\n\r?\n/);
+    const aiGroup=groups.find(group=>group.includes("User-Agent: GPTBot"));
+    assert.match(aiGroup,/User-Agent: Google-Extended/);
+    assert.match(aiGroup,/Disallow: \/(?:\r?\n|$)/);
+    assert.match(groups.find(group=>group.includes("User-Agent: *")),/^User-Agent: \*\r?\nAllow: \/\r?\n/);
     const newsSitemap=await fetch(`${base}/news-sitemap.xml`);
     assert.equal(newsSitemap.status,200);
     assert.match(newsSitemap.headers.get('content-type'),/^application\/xml\b/);

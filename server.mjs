@@ -50,6 +50,7 @@ process.on('SIGTERM',()=>stop());process.on('SIGINT',()=>stop());
 import http from 'node:http';
 import { Readable } from 'node:stream';
 import next from 'next';
+import {shouldBlockAiCrawler} from './crawler-policy.mjs';
 
 const { app: backendApp, initializeDatabase } = await import('./backend/dist/server.js');
 await initializeDatabase();
@@ -129,6 +130,11 @@ if (!stopping) {
   app.prepare().then(() => {
     // LiteSpeed Node (Hostinger) will intercept this listen() call!
     const server = http.createServer((req, res) => {
+      if (shouldBlockAiCrawler(req.url, req.headers['user-agent'])) {
+        res.writeHead(403, {'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'private, no-store'});
+        res.end('Crawler access denied');
+        return;
+      }
       if (req.url === '/api/backend' || req.url.startsWith('/api/backend/') || req.url.startsWith('/api/backend?')) {
          const rest = req.url.slice('/api/backend'.length);
          req.url = rest.startsWith('/') ? rest : '/' + rest;

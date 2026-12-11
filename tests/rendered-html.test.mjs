@@ -88,6 +88,11 @@ test("standard Next.js renders production Hindi HTML", async context => {
     assert.ok(css,'Next.js emits a stylesheet URL');
     assert.equal((await fetch(new URL(css[1].replaceAll('&amp;','&'),base))).status,200);
     assert.equal((await fetch(`${base}/login`)).status,200);
+    const oldCallback=await fetch(`${base}/auth/callback?code=expired-flow`,{redirect:'manual'});
+    assert.equal(oldCallback.status,303);
+    assert.equal(oldCallback.headers.get('location'),'/login');
+    assert.equal(oldCallback.headers.get('cache-control'),'no-store');
+    assert.equal(await oldCallback.text(),'');
     const admin=await fetch(`${base}/admin`,{redirect:'manual'});
     assert.equal(admin.status,307);
     assert.match(admin.headers.get('location'),/\/login/);

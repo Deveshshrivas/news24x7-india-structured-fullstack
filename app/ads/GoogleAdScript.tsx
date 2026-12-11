@@ -3,7 +3,7 @@ import { useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 import Script from 'next/script';
 
-const NO_AD_PREFIXES = ['/admin', '/login', '/api', '/developer'];
+const NO_AD_PREFIXES = ['/admin', '/login', '/logout', '/auth', '/api', '/developer'];
 
 export default function GoogleAdScript() {
   const pathname = usePathname();
